@@ -113,10 +113,12 @@ Do not silently pick the stronger reading of an ambiguous design doc; that is th
 
 ```bash
 git push -u origin <kind>/<branch-label>
-PR_URL=$(gh pr create --head <kind>/<branch-label> --base main --title "<title>" --body "$(cat <<'EOF'
+git diff --shortstat <pr-base>...HEAD   # the "Own change" line
+PR_URL=$(gh pr create --head <kind>/<branch-label> --base <pr-base> [--draft] --title "<title>" --body "$(cat <<'EOF'
 ## Summary
 <2-4 bullets: what the branch does; for a bug, the bug, its root cause and the fix>
 
+Own change: <N> files, +<A>/-<D> vs <pr-base>
 Crucible: #<id> <label>
 Saga: #<saga-id> <saga-label>
 EOF
@@ -125,6 +127,13 @@ echo "Opened PR #${PR_URL##*/}: ${PR_URL}"
 "$CRUCIBLE" <kind> update --label=<LABEL> --replace-review-link="${PR_URL}"
 ```
 
+- `<pr-base>` is `main` only when the branch carries no unmerged branch. A branch built on, or
+  merged with, another unmerged branch opens against that parent's branch with `--draft` and the
+  line `Stacked on PR #<parent>`; a PR against main would show the whole stack to the reviewer.
+  Lifecycle (retarget to main and mark ready once the parent lands, merge the parent in rather than
+  rebase) follows [parallel integration](parallel-integration.md). A branch carrying two unmerged
+  parents takes the one leaving the smaller diff and names the other in the body. Before opening,
+  confirm the shortstat counts only this branch's work.
 - The trailers are mandatory. Drop `Saga:` for an orphan or a bug. A PR carrying several items lists
   them all (`Crucible: #<id-1> <label-1>, #<id-2> <label-2>`) and records the link on each.
 - Trust output, not exit codes. `gh pr create` can fail with HTTP 503 after creating the PR, so grep
