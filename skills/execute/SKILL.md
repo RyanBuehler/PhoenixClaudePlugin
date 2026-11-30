@@ -371,8 +371,9 @@ before starting the next:
 - **Branch-per-challenge:** one PR; remove the worktree after pushing.
 - **Stack layer:** push bottom-to-top. Each PR above the bottom uses `--base
   challenge/<parent-branch-label> --draft` and adds `Stacked on PR #<parent>; layer range
-  <parent-sha>..<tip>` to its body. Once its parent lands, the session that sees it retargets the PR
-  to main (`gh pr edit <N> --base main`) and marks it ready. Keep every layer's worktree until the
+  <parent-sha>..<tip>` to its body, and is linked into a GitHub native stack (challenge workflow
+  §5); a layer that cannot be linked is not opened until its parent lands. The session that sees a
+  parent land checks the stack moved the child onto main before marking it ready. Keep every layer's worktree until the
   whole stack is pushed; a late fix may still have to be carried up.
 - **Combined branch:** once every member has reached `review`, push once and open one PR listing
   them all, with the review link recorded on each; then remove the shared worktree.

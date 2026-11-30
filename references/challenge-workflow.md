@@ -127,13 +127,17 @@ echo "Opened PR #${PR_URL##*/}: ${PR_URL}"
 "$CRUCIBLE" <kind> update --label=<LABEL> --replace-review-link="${PR_URL}"
 ```
 
-- `<pr-base>` is `main` only when the branch carries no unmerged branch. A branch built on, or
-  merged with, another unmerged branch opens against that parent's branch with `--draft` and the
-  line `Stacked on PR #<parent>`; a PR against main would show the whole stack to the reviewer.
-  Lifecycle (retarget to main and mark ready once the parent lands, merge the parent in rather than
-  rebase) follows [parallel integration](parallel-integration.md). A branch carrying two unmerged
-  parents takes the one leaving the smaller diff and names the other in the body. Before opening,
-  confirm the shortstat counts only this branch's work.
+- Every PR targets `main` or is a layer of a **GitHub native stack** whose bottom PR targets
+  `main`. Never leave an ordinary PR based on another branch: its Merge button lands it on that
+  branch, not main. A branch built on another unmerged branch is a native stack layer: open it with
+  `--base <parent-branch> --draft` and link it at once (`gh stack link <parent-pr> <child-pr>`,
+  bottom to top, PR numbers not branches), then confirm the stack with `gh stack view`. A stack is
+  linear: one parent per layer, no forks; a second branch on the same parent stacks on the first.
+  If the stack cannot be linked (no `gh stack` extension, a fork, a link refusal), do not open the
+  child PR: push the branch and open it against `main` once the parent lands. A PR against main
+  that carries an unmerged branch would show the whole stack to the reviewer. Lifecycle follows
+  [parallel integration](parallel-integration.md). Before opening, confirm the shortstat counts
+  only this branch's work.
 - The trailers are mandatory. Drop `Saga:` for an orphan or a bug. A PR carrying several items lists
   them all (`Crucible: #<id-1> <label-1>, #<id-2> <label-2>`) and records the link on each.
 - Trust output, not exit codes. `gh pr create` can fail with HTTP 503 after creating the PR, so grep

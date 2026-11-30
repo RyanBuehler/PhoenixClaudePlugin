@@ -4,8 +4,10 @@
 
 - Independent work: one PR per branch, based on main.
 - Tightly coupled small work: one combined PR.
-- Dependent work: a stack of PRs, each based on its parent's branch, the layers above the bottom
-  as drafts. The owner merges bottom-up with "Create a merge commit", never "Update branch", so a
+- Dependent work: a GitHub native stack of PRs, each based on its parent's branch, the layers above
+  the bottom as drafts. Every PR targets main or is a native stack layer whose bottom targets main;
+  an ordinary PR based on another branch is never left open, and a layer that cannot be linked waits
+  unopened until its parent lands. The owner merges bottom-up with "Create a merge commit", never "Update branch", so a
   parent's commits keep their identity on main. The repository also allows squash and rebase merges,
   so check what actually happened before relying on that (§Squash-safe fallback).
 
@@ -31,7 +33,8 @@ rewrites; never hide a force push inside an extension command
 3. To make it a native stack, link the existing PRs bottom-to-top with
    `gh stack link <bottom-pr-url> <child-pr-url>` if the installed extension supports it. Pass PR
    URLs, not branches: branch arguments can push or create PRs implicitly. Confirm the stack map and
-   trunk on GitHub. Without the extension, the child stays a draft dependency PR.
+   trunk on GitHub. Without the extension, close the child PR (keep its branch) and reopen it
+   against main once the parent lands.
 4. A parent change can invalidate the child and its trials. Coordinate every affected worktree's
    owner first. Carry the change up without rewriting: rebase a child only while it is unpushed;
    once pushed, merge the parent branch into it and push. `gh stack rebase`, `push` or `sync` only
