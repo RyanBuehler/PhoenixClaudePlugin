@@ -171,12 +171,20 @@ class ClassificationTests(GcTestCase):
 		self.assertFalse(row["removable"])
 		self.assertIn("in use by pid", row["reason"])
 
-	def test_detached_head_worktree_is_kept(self):
+	def test_detached_head_on_main_is_removable(self):
 		path = self.repo / ".claude" / "worktrees" / "detached"
 		Git(self.repo, "worktree", "add", "--detach", str(path), "main")
 		row = next(r for r in self.Gc()["worktrees"] if str(path) == r["path"])
+		self.assertTrue(row["removable"], row["reason"])
+		self.assertIn("merged into", row["reason"])
+
+	def test_detached_head_with_unique_commits_is_kept(self):
+		path = self.repo / ".claude" / "worktrees" / "detached"
+		Git(self.repo, "worktree", "add", "--detach", str(path), "main")
+		self.Commit(path, "detached work")
+		row = next(r for r in self.Gc()["worktrees"] if str(path) == r["path"])
 		self.assertFalse(row["removable"])
-		self.assertEqual(row["reason"], "detached HEAD")
+		self.assertEqual(row["reason"], "detached HEAD, 1 commit(s) not on origin/main")
 
 	def test_main_checkout_is_never_removable(self):
 		report = self.Gc()
@@ -225,6 +233,93 @@ class AgeTests(GcTestCase):
 		report = self.Gc("--min-age-hours=24", "--apply")
 		self.assertEqual(report["removed"], [str(old)])
 		self.assertTrue(new.is_dir())
+
+
+# Stands in for gh: answers `pr list` and the commit/compare API calls from a
+# JSON file, and fails anything else so an unexpected call is visible.
+FAKE_GH = """#!/usr/bin/env python3
+import json, os, sys
+data = json.load(open(os.environ["FAKE_GH_DATA"]))
+args = sys.argv[1:]
+if args[:2] == ["pr", "list"]:
+	print("[]" if "--head" in args else json.dumps(data.get("merged", [])))
+elif args[:1] == ["api"] and "/commits/" in args[1]:
+	print(json.dumps(data.get("pulls", {}).get(args[1].split("/")[-2], [])))
+elif args[:1] == ["api"] and "/compare/" in args[1]:
+	print(data.get("compare", {}).get(args[1].split("/compare/")[1], "diverged"))
+else:
+	sys.exit(1)
+"""
+
+
+class PullRequestProofTests(GcTestCase):
+	"""A sub-agent commits on worktree-agent-* and pushes under another name."""
+
+	def GcWithGh(self, data):
+		bin_dir = Path(self._tmp.name) / "bin"
+		bin_dir.mkdir(exist_ok=True)
+		(bin_dir / "gh").write_text(FAKE_GH)
+		(bin_dir / "gh").chmod(0o755)
+		(bin_dir / "data.json").write_text(json.dumps(data))
+		env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}",
+		           FAKE_GH_DATA=str(bin_dir / "data.json"))
+		result = subprocess.run(
+			["python3", str(SCRIPT), "--repo", str(self.repo), "--json",
+			 "--min-age-hours=0"], capture_output=True, text=True, env=env)
+		self.assertIn(result.returncode, (0, 1), result.stderr)
+		return json.loads(result.stdout)
+
+	def MakeAgentWorktree(self, name="worktree-agent-a1"):
+		"""Commit on the agent branch, push it as a challenge branch, then squash it away."""
+		worktree = self.MakeWorktree(name, path=name.removeprefix("worktree-"))
+		self.Commit(worktree, "agent work")
+		Git(worktree, "push", "origin", "HEAD:refs/heads/challenge/agent-work")
+		Git(self.repo, "push", "origin", "--delete", "challenge/agent-work")
+		return worktree, Git(worktree, "rev-parse", "HEAD").strip()
+
+	def test_tip_that_is_a_merged_pr_head_is_removable(self):
+		_, tip = self.MakeAgentWorktree()
+		report = self.GcWithGh({"merged": [
+			{"number": 7, "headRefName": "challenge/agent-work", "headRefOid": tip}]})
+		row = self.Row(report, "worktree-agent-a1")
+		self.assertTrue(row["removable"], row["reason"])
+		self.assertEqual(row["reason"], "landed: PR #7 merged")
+
+	def test_tip_inside_a_merged_pr_is_removable(self):
+		"""The orchestrator added a fixup after the agent stopped, so the PR head is later."""
+		_, tip = self.MakeAgentWorktree()
+		report = self.GcWithGh({
+			"pulls": {tip: [{"number": 8, "merged_at": "2026-12-01T00:00:00Z",
+			                 "head": {"sha": "f" * 40}}]},
+			"compare": {f"{tip}...{'f' * 40}": "ahead"}})
+		row = self.Row(report, "worktree-agent-a1")
+		self.assertTrue(row["removable"], row["reason"])
+		self.assertEqual(row["reason"], "landed: PR #8 merged")
+
+	def test_tip_past_the_merged_pr_head_is_kept(self):
+		"""Work committed after the PR merged is not in it."""
+		_, tip = self.MakeAgentWorktree()
+		report = self.GcWithGh({
+			"pulls": {tip: [{"number": 8, "merged_at": "2026-12-01T00:00:00Z",
+			                 "head": {"sha": "f" * 40}}]},
+			"compare": {f"{tip}...{'f' * 40}": "behind"}})
+		self.assertFalse(self.Row(report, "worktree-agent-a1")["removable"])
+
+	def test_tip_in_a_closed_unmerged_pr_is_kept(self):
+		_, tip = self.MakeAgentWorktree()
+		report = self.GcWithGh({
+			"pulls": {tip: [{"number": 9, "merged_at": None, "head": {"sha": tip}}]}})
+		row = self.Row(report, "worktree-agent-a1")
+		self.assertFalse(row["removable"])
+		self.assertIn("not on origin/main", row["reason"])
+
+	def test_detached_head_of_a_merged_pr_is_removable(self):
+		worktree, tip = self.MakeAgentWorktree()
+		Git(worktree, "checkout", "--detach")
+		report = self.GcWithGh({"merged": [
+			{"number": 7, "headRefName": "challenge/agent-work", "headRefOid": tip}]})
+		row = next(r for r in report["worktrees"] if r["path"] == str(worktree))
+		self.assertTrue(row["removable"], row["reason"])
 
 
 class ApplyTests(GcTestCase):

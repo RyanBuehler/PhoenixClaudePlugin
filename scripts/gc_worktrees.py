@@ -51,7 +51,7 @@ KEEP_AGE_UNKNOWN = "activity time unreadable"
 KEEP_IN_USE = "in use by pid {pid}"
 KEEP_BUILD_LOCK = "build lock held ({lock})"
 KEEP_DIRTY = "{count} uncommitted change(s)"
-KEEP_DETACHED = "detached HEAD"
+KEEP_DETACHED = "detached HEAD, {count} commit(s) not on {upstream}"
 KEEP_UNPUSHED = "{count} commit(s) not on {upstream}"
 KEEP_GONE_UNMERGED = "upstream gone but no merged PR — review by hand"
 
@@ -170,21 +170,25 @@ def GetUpstreamTrack(repo, branch):
 
 
 def GetMergedHeads(repo, limit=MERGED_PR_WINDOW):
-	"""Map head branch -> PR number over the most recent merged PRs.
+	"""Map head branch name and head commit -> PR number over the most recent merged PRs.
 
+	Both keys are needed: an isolated sub-agent commits on `worktree-agent-*` and
+	pushes to `HEAD:refs/heads/challenge/...`, so only the commit names its PR.
 	One query covers the whole sweep. Returns None when gh is unavailable or
 	unauthenticated, which the caller must treat as "cannot verify", never as
 	"nothing merged".
 	"""
 	code, out = Run(["gh", "pr", "list", "--state", "merged", "--json",
-	                 "number,headRefName", "--limit", str(limit)], cwd=repo)
+	                 "number,headRefName,headRefOid", "--limit", str(limit)], cwd=repo)
 	if code != 0:
 		return None
 	try:
 		found = json.loads(out or "[]")
 	except json.JSONDecodeError:
 		return None
-	return {pr["headRefName"]: pr["number"] for pr in found}
+	heads = {pr["headRefName"]: pr["number"] for pr in found}
+	heads.update({pr["headRefOid"]: pr["number"] for pr in found if pr.get("headRefOid")})
+	return heads
 
 
 def GetMergedPullRequest(repo, branch):
@@ -198,6 +202,34 @@ def GetMergedPullRequest(repo, branch):
 	except json.JSONDecodeError:
 		return None
 	return found[0]["number"] if found else None
+
+
+def GetMergedPullRequestContaining(repo, sha):
+	"""Return the merged PR whose final head contains this commit, or None.
+
+	This catches a tip that was pushed under another name and then built on (a
+	fixup or rebase after the agent stopped). GitHub lists PRs associated with
+	the commit; one counts only when the commit is its head or an ancestor of it,
+	which the compare API proves server-side.
+	"""
+	code, out = Run(["gh", "api", f"repos/{{owner}}/{{repo}}/commits/{sha}/pulls"], cwd=repo)
+	if code != 0:
+		return None
+	try:
+		found = json.loads(out or "[]")
+	except json.JSONDecodeError:
+		return None
+	for pr in found:
+		if not isinstance(pr, dict) or not pr.get("merged_at"):
+			continue
+		head = pr.get("head", {}).get("sha")
+		if head == sha:
+			return pr["number"]
+		code, out = Run(["gh", "api", f"repos/{{owner}}/{{repo}}/compare/{sha}...{head}",
+		                 "--jq", ".status"], cwd=repo)
+		if code == 0 and out.strip() in ("ahead", "identical"):
+			return pr["number"]
+	return None
 
 
 def Classify(repo, entry, upstream, live, merged_heads, trust_gone, min_age_hours):
@@ -227,21 +259,30 @@ def Classify(repo, entry, upstream, live, merged_heads, trust_gone, min_age_hour
 	if status.strip():
 		return False, KEEP_DIRTY.format(count=len(status.strip().splitlines()))
 
+	# A detached tree has no branch to delete, but its HEAD commit can be proven
+	# landed exactly like a branch tip.
 	branch = entry.get("branch")
-	if not branch:
-		return False, KEEP_DETACHED
+	sha = entry.get("HEAD", "")
+	ref = f"refs/heads/{branch}" if branch else sha
 
 	# Ancestry is the only cryptographic proof, so it is checked first and needs
 	# no network. Phoenix squash-merges, so it fires rarely.
-	if IsAncestor(repo, f"refs/heads/{branch}", upstream):
+	if IsAncestor(repo, ref, upstream):
 		return True, LANDED_ANCESTOR.format(upstream=upstream)
 
 	# A deleted remote branch is a hint, not proof: closing a PR unmerged deletes
 	# the branch too. A merged PR for this head is the evidence that settles it.
 	if merged_heads is not None:
-		number = merged_heads.get(branch) or GetMergedPullRequest(repo, branch)
+		number = (merged_heads.get(sha)
+		          or (branch and merged_heads.get(branch))
+		          or (branch and GetMergedPullRequest(repo, branch))
+		          or (sha and GetMergedPullRequestContaining(repo, sha)))
 		if number:
 			return True, LANDED_PR.format(number=number)
+
+	if not branch:
+		_, ahead = Run(["git", "-C", repo, "rev-list", "--count", f"{upstream}..{sha}"])
+		return False, KEEP_DETACHED.format(count=ahead.strip() or "?", upstream=upstream)
 
 	name, track = GetUpstreamTrack(repo, branch)
 	if name and "gone" in track:

@@ -37,7 +37,11 @@ proofs, strongest first:
 | Reason | Evidence |
 |---|---|
 | `landed: merged into origin/main` | The branch is an ancestor of `origin/main`. Cryptographic; needs no network. |
-| `landed: PR #N merged` | GitHub reports a merged pull request for this branch head. |
+| `landed: PR #N merged` | A merged pull request's head is this tip, has this branch's name, or contains this tip (GitHub's compare API proves the tip is an ancestor of the merged head). |
+
+The tip commit is matched, not just the branch name: an `isolation: worktree` sub-agent commits on
+`worktree-agent-*` and pushes `HEAD:refs/heads/challenge/...`, so its pull request never carries
+the local branch's name. A detached HEAD is proven the same way; it just has no branch to delete.
 
 **A deleted remote branch is not proof.** Closing a pull request unmerged deletes the branch too,
 and a branch pushed without an upstream never had one. Such a worktree is kept with
@@ -67,7 +71,7 @@ is never a silent skip:
   one for up to two hours; removing the tree under a live builder strands it mid-write.
 - **`N uncommitted change(s)`** — `git status --porcelain` is non-empty. Ignored build output does
   not count, so a `.forge` tree never pins a landed worktree.
-- **`detached HEAD`** — no branch, so nothing can be proven about it.
+- **`detached HEAD, N commit(s) not on origin/main`** — a detached HEAD no proof above covers.
 - **`N commit(s) not on origin/main`** — the ordinary in-flight case.
 
 ## 4. Apply
