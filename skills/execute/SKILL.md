@@ -1,12 +1,13 @@
 ---
 name: execute
-description: Autonomously execute N Crucible challenges as an orchestrator over up to 4 parallel subagents, building and verifying on one at a time, with zero user interaction. Runs independent challenges in parallel, dependent ones as stacked PRs, and groups related small challenges into one PR.
+description: Autonomously execute N Crucible challenges as an orchestrator over up to 4 parallel subagents, building and verifying on one at a time. Asks every open question in one round before any work starts, then runs with no further user interaction. Runs independent challenges in parallel, dependent ones as stacked PRs, and groups related small challenges into one PR.
 disable-model-invocation: true
 allowed-tools: Read, Edit, Write, Bash, Glob, Grep, Agent
 ---
 
 Execute Crucible challenges autonomously through subagents and report at the end. The challenge
-JSON is the whole spec; nothing waits on the user.
+JSON is the spec. Every question it leaves open is asked in one round before any work starts
+(Step 3a); after that round nothing waits on the user.
 
 **You are the orchestrator.** You plan, dispatch, commit, integrate and report; subagents do the
 implementing, fixing and reviewing. Keep up to 4 subagents busy at all times: whenever a slot
@@ -123,7 +124,8 @@ both compete equally.
    candidate another candidate blocks.
 7. Screen out owner-gated challenges before any setup: a description or strategy whose first
    sentence opens with a gate ("DESIGN FORK FOR RYAN", "Do not implement as written", "Ryan picks
-   before implementation") is not autonomously executable.
+   before implementation") is not executable as written. Carry it to the question round (Step 3a):
+   it runs if Ryan settles the gate there, and is skipped otherwise.
 8. Audit each selected challenge against `origin/main`. Unrelated PRs do deliver challenges; where
    the work is done, say so and move the challenge rather than producing an empty diff.
 
@@ -160,6 +162,33 @@ Execution Plan:
   Stack C (group, one PR): #57 rename-tessera-padding + #58 tessera-padding-docs [verify]
   Wave 0 (parallel): #42, #54, #57+#58    Wave 1: #43, #55    Wave 2: #44
 ```
+
+## 3a. Ask every question first
+
+A question found mid-run stalls a layer or ends as a block; asked before setup it costs one round.
+Before any claim or worktree, sweep every selected challenge (description, strategy, criteria,
+`affected_files` and the design-doc sections it cites) for what only Ryan can settle:
+
+- an owner gate (Step 2 item 7): the fork it names, with the options it lists;
+- a criterion or design doc with two readings ([challenge
+  workflow](../../references/challenge-workflow.md) §4: the owner's question);
+- a scope fork: a new mechanism, module, code home, binding domain or MCP tool;
+- an implicit blocker (Step 2 item 5) he may judge stale, and work the audit (Step 2 item 8) found
+  already delivered, before moving it;
+- a production name the contract already fixes (type, module, flag, JSON key, refusal text). Names
+  that emerge while implementing are still confirmed at 4d;
+- the plan itself: the stacks, groups and verification points from Step 3.
+
+Read-only `Explore` subagents may split the sweep, within the concurrency cap. Then ask everything
+in one AskUserQuestion round (several calls when there are more than 4 questions), each with the
+recommended option first. Apply the answers before 4a: record design rulings through the
+decision-time pass ([challenge workflow](../../references/challenge-workflow.md) §6a), rewrite the
+criteria they change, drop what he skips, and re-plan stacks and groups. A challenge whose question
+goes unanswered is skipped, and the report leads with its open question.
+
+After this round the run is autonomous. A question that surfaces later takes its existing path
+(NEEDS_CONTEXT, a block, or the 4d naming round) and goes in the feedback log as one the sweep
+missed.
 
 ## 4. Execute waves
 
@@ -273,7 +302,8 @@ resuming with `/phoe:implement <label>`. Keep branches, commits and checkpoint f
 Runs per verification point or checkpoint once 4f converges, in the layers' own worktrees. Local
 `main` is never checked out, merged into or committed to: parallel agents share it, and a PR built
 from it carries their commits. First confirm the stack's new names ([challenge
-workflow](../../references/challenge-workflow.md) §9) in one question round; other stacks keep
+workflow](../../references/challenge-workflow.md) §9) not already settled in Step 3a, in one
+question round; other stacks keep
 working meanwhile. `SIGNOFF` names are not asked here: post the stack's, each `Scope::Name` with
 its sense, as one comment on its challenge (`"$CRUCIBLE" challenge comment --label=<LABEL>
 --body-file=<path>`) and leave them unrecorded. Local verify passes them as pending; CI's naming
@@ -388,7 +418,7 @@ fix pass, plus your own as orchestrator (dispatch, lock contention, rebase, Cruc
 
 ## 6. Report
 
-Open with the names Ryan confirmed or renamed in 4d.
+Open with the Step 3a rulings and any questions left unanswered, then the names Ryan confirmed or renamed in Step 3a and 4d.
 
 ```
 /phoe:execute Results
