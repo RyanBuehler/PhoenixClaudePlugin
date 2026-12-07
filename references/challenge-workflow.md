@@ -81,8 +81,8 @@ label is evidence to show the user, not proof.
    ```bash
    python3 ${CLAUDE_PLUGIN_ROOT}/scripts/forge_wait.py start --log <worktree>/.forge-wait/bootstrap.log -- python3 <worktree>/Applications/Forge/Scripts/bootstrap.py
    ```
-   Run it in the foreground with `timeout: 600000` and repeat the `wait --log ...` call it prints
-   until it reports `exited 0`; do not watch the log. Do not edit the tree or start a build until it
+   Wait for `exited 0` as [dispatch briefs](dispatch-briefs.md) §5 says (the main session adds
+   `--timeout 7200` and runs it in the background); do not watch the log. Do not edit the tree or start a build until it
    exits: it bakes the on-disk tree into its binary, and a build against an unfinished bootstrap
    fails with `No such file or directory`, which reads like a broken tree.
 
@@ -104,6 +104,10 @@ the wording, when a criterion:
 - names a consumer that does not exist yet, such as a later challenge in the saga (do not claim it
   met against a stand-in);
 - can be met by something obviously wrong: freezing, hiding or disabling the thing it is about.
+
+A criterion you cannot meet is a question for Ryan, never a smaller delivery: do not narrow, skip or
+reinterpret one and report it met. Before a question offers an option, read the code that option
+depends on, so no option rests on something that does not exist.
 
 Do not silently pick the stronger reading of an ambiguous design doc; that is the owner's question.
 

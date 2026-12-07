@@ -82,6 +82,33 @@ class CdGitTests(BashGuardTestCase):
 	def test_denies_value_less_option_without_dash_c(self):
 		self.assertDenied("cd /tmp/x && git --no-pager status")
 
+	def test_allows_cd_then_git_dash_c_variable_set_to_an_absolute_path(self):
+		for command in (
+			"W=/home/ryan/phoenix; cd $W; git -C $W status",
+			'W="/home/ryan/phoenix" && cd "$W" && git -C "${W}/sub" status',
+			"export A=/a\nB=/b\ncd $A\ngit -C $B status",
+		):
+			self.assertAllowed(command)
+
+	def test_denies_cd_then_git_dash_c_variable_that_may_not_be_absolute(self):
+		for command in (
+			"cd /tmp/x; git -C $W status",
+			"W=sub; cd /tmp/x; git -C $W status",
+			"W=$(pwd); cd /tmp/x; git -C $W status",
+			"W=/a$B; cd /tmp/x; git -C $W status",
+			"false && W=/a; cd /tmp/x; git -C $W status",
+			"W=/a cd /tmp/x; git -C $W status",
+			"W=/a; W=.; cd /tmp/x; git -C $W status",
+			"W=/a; read W; cd /tmp/x; git -C $W status",
+			"W=/a; unset W; cd /tmp/x; git -C $W status",
+			"W=/a; cd /tmp/x; git -C $WX status",
+			"W=/a; cd /tmp/x; git -C ${W#/a} status",
+			"W=/a; bash -c 'cd /tmp/x; git -C $W status'",
+			"PWD=/a; cd /tmp/x; git -C $PWD status",
+			"W=/a; cd $W; git status",
+		):
+			self.assertDenied(command)
+
 	def test_denies_cd_then_git_dash_c_relative(self):
 		self.assertDenied("cd /tmp/x && git -C sub status")
 

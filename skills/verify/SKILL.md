@@ -75,10 +75,14 @@ blocks the merge.
 "$FORGE" verify editor
 ```
 
-**A verify that may outlive the ten-minute command timeout** — a cold tree, a fresh worktree — runs
+**A branch that has never compiled builds first.** Run a plain `"$FORGE" build editor` before its
+first verify: it stops at the first real errors, without minutes of audits ahead of them.
+
+**A verify that may take over three minutes** — a cold tree, a fresh worktree — runs
 through `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/forge_wait.py start --log <worktree>/.forge-wait/verify.log -- "$FORGE" verify editor`
-as a foreground call with `timeout: 600000`. It blocks and reports once; repeat the `wait --log ...`
-call it prints if it says `still running` (exit 124). Never poll the log: each look is a
+as [dispatch briefs](../../references/dispatch-briefs.md) §5 says: the main session adds
+`--timeout 7200` before `--` and runs it in the background; a subagent repeats the `wait --log ...`
+call it prints while it says `still running` (exit 124). Never poll the log: each look is a
 full-context request.
 
 `editor` is the debug, tests-enabled profile CI runs against. Do **not** pass `--json` here: read
@@ -183,7 +187,7 @@ Two aborts that are the environment, not the change:
 | lint                | `"$FORGE" lint --build-dir=<configured-editor-tree>` (`/phoe:lint`) |
 | forbidden-token audit | fix the flagged path/token; see `Docs/ContinuousIntegration.md` |
 | toolchain audit     | usually the host outran a pinned SDK version (see §2b); genuinely yours if you edited `Tools/toolchain.lock.json` or a manifest `dependencies` block |
-| trial-friend / IO-seam / heap-seam audit | run the named `Tools/audit_*.py` directly for its full output |
+| trial-friend / IO-seam / heap-seam audit | `python3 Tools/audit.py --check=<name>` for its full output (`--list` names the checks) |
 | test                | `"$FORGE" test editor --output-on-failure` (`/phoe:test`) |
 
 Re-run `"$FORGE" verify editor` once the phase passes, so the full sequence confirms nothing else

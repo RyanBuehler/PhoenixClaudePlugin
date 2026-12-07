@@ -19,7 +19,9 @@ the same observable behavior proves them; do not add redundant control legs.
    whose source has the same size and mtime gives a false pass.
 3. Build the mutated code successfully in the correct profile. A failed edit, configure,
    compiler, or stale-binary refusal is unavailable behavioral proof, not a successful control.
-4. Run the named binary with `--list-cases --output-on-failure --require-executed-cases`.
+4. Run the case's binary through Forge: `forge test <profile> --name=<binary> --list-cases
+   --output-on-failure --require-executed-cases`. Those are `forge test` flags; a trial binary run
+   directly takes `--list`, `--run` and `--verbose`.
    Confirm the actual case executed and failed at the intended assertion for the expected reason.
    An unrelated red case proves nothing about this witness.
 5. Batch mutations only if each retains a separately visible failing assertion. If `REQUIRES`

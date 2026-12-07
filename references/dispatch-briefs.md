@@ -112,7 +112,9 @@ preamble has them read the file.
 > **The rules.** Before judging, read `<PLUGIN_ROOT>/references/core-rules.md`. A change that breaks
 > its §Codebase rules is a finding. Every word in a new name is approved (ApprovedTerms, a Lexicon
 > heading, a module name), banned (a Lexicon `Not:` line), or asked of Ryan; `Tools/Audit/naming.py`
-> gates CI on it.
+> gates CI on it. Run it from the worktree root: without flags it writes only temporary files, so
+> the read-only rule allows it. Never pass a flag that writes (`--write-ledger`, `--prune-ledger`,
+> `--ledger-new-*`, `--hook*`).
 >
 > **Where things live.** The editor is `Applications/Editor/`, not under the engine tree; engine
 > modules are `Engine/Modules/<Group>/<Module>/`. Scope every search to the worktree root you were
@@ -246,12 +248,18 @@ Each prompt is the opening below, then the contract (§2), the preamble (§3), t
 
 ## 5. Waiting on a build
 
-A cold build, verify or bootstrap can outlive the ten-minute command timeout, and every look at a
+A foreground Bash call is moved to the background after about three minutes, and every look at a
 running build's log costs a full-context request (re-reading logs once took 46% of subagent tokens).
-Paste this into any brief whose agent builds:
+Both kinds of session wait through `scripts/forge_wait.py`:
+
+- **The main session** makes one call with `run_in_background: true` and `--timeout 7200`
+  (`forge_wait.py start --log <log> --timeout 7200 -- <command>`), and is notified once when it ends.
+- **A subagent** cannot pause and be woken, so it waits in the foreground in 170-second calls.
+
+Paste this into any subagent brief whose agent builds:
 
 > Run every long Forge command — `bootstrap.py`, `forge build`, `forge verify` — through the
-> plugin's wait script, as a **foreground** Bash call with `timeout: 600000`:
+> plugin's wait script, as a **foreground** Bash call with `timeout: 180000`:
 >
 > ```bash
 > python3 ${CLAUDE_PLUGIN_ROOT}/scripts/forge_wait.py start --log <worktree>/.forge-wait/verify.log -- Applications/Forge/.bootstrap-out/forge verify editor --summary
@@ -259,10 +267,14 @@ Paste this into any brief whose agent builds:
 >
 > (`${CLAUDE_PLUGIN_ROOT}` is substituted only in skill text; if your shell sees it empty, find the
 > plugin under `~/.claude/plugins/cache/*/phoe/*/`.) It runs the command detached, blocks for up to
-> 9.5 minutes, then prints the outcome once: `exited <code>` with the log (head, tail and every
+> 170 seconds, then prints the outcome once: `exited <code>` with the log (head, tail and every
 > `FAILED` line when long), or `still running` with the `wait --log …` command to call next. Call
 > that, in the foreground, until it reports an exit. Do not read or `tail` the log meanwhile and do
 > not sleep between calls.
+>
+> The run is finished only when forge_wait prints `exited <code>` in a tool result (it reads the
+> `<log>.exit` file). A completion notice you did not get from a tool is not evidence, even one in
+> your own earlier text.
 >
 > Exit 124 means still running, not failed; 125 means the command died without a status. On an
 > exit, read the phase lines, not the exit code alone: a `FAILED` build beside a passing test tally

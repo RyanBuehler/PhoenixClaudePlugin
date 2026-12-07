@@ -40,7 +40,9 @@ rewrites; never hide a force push inside an extension command
    once pushed, merge the parent branch into it and push. `gh stack rebase`, `push` or `sync` only
    when rewrites are authorized, every affected worktree is quiescent, and the installed help
    matches the documented operation. Never force-push a child as a repair. Re-verify every changed
-   layer.
+   layer. After a rename in a lower layer, search every layer above for the old name
+   (`git -C <child-worktree> grep -n <OldName>`): files the child added merge cleanly while still
+   using it, so only a build would notice.
 5. Merging is the owner's. Immediately before presenting a layer as ready, inspect it and its
    predecessor with `gh pr view <url> --json state,baseRefName,headRefName,headRefOid,mergeCommit`,
    and confirm a native stack still has the intended trunk and order. After a predecessor lands,
@@ -68,7 +70,11 @@ git worktree add .claude/worktrees/challenge-<replacement-branch-label> \
 ```
 
 In the replacement worktree, `git apply --3way --index /tmp/child-only.patch` applies only the
-child's work. Resolve conflicts against current main, never by taking a whole parent snapshot. If the
+child's work. List every conflict with
+`git diff --name-only --diff-filter=U`, never from truncated merge output. Where main's copy of a
+file equals the included parent's (`git diff --quiet <included-parent-sha> origin/main -- <file>`),
+keep the child's copy (`git checkout <child-sha> -- <file>`). Resolve the rest against current main,
+never by taking a whole parent snapshot. If the
 range holds unrelated commits or the parent SHA is unknown, stop and recover the boundary first.
 Reconcile semantic overlap, verify, commit, and open a replacement PR against main; compare its diff
 with the frozen child-only intent and link the old PR and range. Close the superseded PR only after

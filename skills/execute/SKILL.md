@@ -128,6 +128,11 @@ both compete equally.
    it runs if Ryan settles the gate there, and is skipped otherwise.
 8. Audit each selected challenge against `origin/main`. Unrelated PRs do deliver challenges; where
    the work is done, say so and move the challenge rather than producing an empty diff.
+9. Check each remaining contract against `origin/main` before any implementer sees it: every file
+   and symbol it names exists (or is one it creates), its criteria agree with each other and with
+   the saga's `DESIGN:` entries, and each trial it asks for can reach the code it names. A moved path or renamed symbol is
+   corrected in the implementer's and reviewers' briefs as a **drift note** (`old -> new`, under the
+   verbatim contract) and in the record. Anything that changes what was asked goes to Step 3a.
 
 **For `<saga-label>`:** `"$CRUCIBLE" --json saga show --label=<SAGA_LABEL>`. Its todo challenges,
 in saga order, form one stack. Orphans are not included.
@@ -173,6 +178,9 @@ Before any claim or worktree, sweep every selected challenge (description, strat
 - a criterion or design doc with two readings ([challenge
   workflow](../../references/challenge-workflow.md) §4: the owner's question);
 - a scope fork: a new mechanism, module, code home, binding domain or MCP tool;
+- a requirement that needs large new machinery or a new audit, confirmed even when the contract
+  spells it out;
+- a contract problem Step 2 item 9 found: contradicting criteria, or a trial that cannot be written;
 - an implicit blocker (Step 2 item 5) he may judge stale, and work the audit (Step 2 item 8) found
   already delivered, before moving it;
 - a production name the contract already fixes (type, module, flag, JSON key, refusal text). Names
@@ -181,7 +189,7 @@ Before any claim or worktree, sweep every selected challenge (description, strat
 
 Read-only `Explore` subagents may split the sweep, within the concurrency cap. Then ask everything
 in one AskUserQuestion round (several calls when there are more than 4 questions), each with the
-recommended option first. Apply the answers before 4a: record design rulings through the
+recommended option first. Read the code an option depends on before offering it. Apply the answers before 4a: record design rulings through the
 decision-time pass ([challenge workflow](../../references/challenge-workflow.md) §6a), rewrite the
 criteria they change, drop what he skips, and re-plan stacks and groups. A challenge whose question
 goes unanswered is skipped, and the report leads with its open question.
@@ -259,6 +267,10 @@ previous one.
   off main and ignores the prepared branch. The `phoe:invoke-*` specialists carry it, so they are not
   implementers. Never let a subagent call `EnterWorktree`; it reports success and then breaks Bash.
 - Only one dispatched agent holds the build slot (Concurrency cap); give every other parallel implementer the DEFER role, and run its build-dependent Verification Commands at the verification point.
+
+**After a restart or a resume**, finished agents can start again and redo work. Before letting one
+continue, check its worktree (`git status --porcelain`, `git log`) and whether its report already
+arrived. If the work is committed or handed back, stop the agent.
 
 ### 4c. Handle implementer results
 

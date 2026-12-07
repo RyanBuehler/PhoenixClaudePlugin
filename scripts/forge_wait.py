@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Run a long command detached and block on it inside one tool call.
 
-A Forge build, verify or bootstrap can outlive the ten-minute Bash timeout. Polling its log costs
+A Forge build, verify or bootstrap can outlive one Bash call: a foreground call moves to the
+background after about three minutes. Polling its log costs
 one full-context request per peek, so this script does the waiting instead: `start` launches the
 command in its own session, and `start` and `wait` both block for up to --timeout seconds and then
 report once. A run that outlives the timeout is reported as still running, and another `wait`
@@ -25,8 +26,8 @@ import sys
 import time
 from pathlib import Path
 
-# Under the harness's ten-minute Bash cap, with room to print the report.
-DEFAULT_TIMEOUT_SECONDS = 570
+# A foreground Bash call moves to the background after about three minutes; report before that.
+DEFAULT_TIMEOUT_SECONDS = 170
 POLL_SECONDS = 2
 
 STILL_RUNNING = 124
@@ -175,7 +176,7 @@ def Wait(log, timeout, script):
 		time.sleep(POLL_SECONDS)
 	tail = [line for line in ReadLines(log) if line.strip()][-3:]
 	print(f"forge_wait: still running after {FormatDuration(GetElapsed(log))} (pid {ReadPid(log)}).")
-	print(f"Call again, in the foreground: python3 {script} wait --log {log}")
+	print(f"Not finished. Call again: python3 {script} wait --log {log}")
 	if tail:
 		print("\n".join(tail))
 	return STILL_RUNNING

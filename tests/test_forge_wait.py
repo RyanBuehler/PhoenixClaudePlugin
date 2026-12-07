@@ -5,6 +5,7 @@ Every case runs real detached processes. What the script promises is process beh
 outliving the call that started it, an exit status read back later — so a mock would prove nothing.
 """
 
+import importlib.util
 import os
 import subprocess
 import sys
@@ -46,6 +47,12 @@ class ForgeWaitTests(unittest.TestCase):
 		resumed = Run("wait", "--log", self.log, "--timeout", "20")
 		self.assertEqual(resumed.returncode, 0, resumed.stdout)
 		self.assertIn("done", resumed.stdout)
+
+	def test_the_default_wait_ends_before_a_foreground_call_is_moved_to_the_background(self):
+		spec = importlib.util.spec_from_file_location("forge_wait", SCRIPT)
+		module = importlib.util.module_from_spec(spec)
+		spec.loader.exec_module(module)
+		self.assertLess(module.DEFAULT_TIMEOUT_SECONDS, 180)
 
 	def test_a_long_log_keeps_failed_lines_from_its_elided_middle(self):
 		command = "seq 1 200; echo 'Build      FAILED  middle'; seq 1 200"

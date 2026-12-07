@@ -16,6 +16,10 @@ import sys
 SEPARATOR = re.compile(r'(&&|\|\||\||;|\n)')
 REDIRECT_RE = re.compile(r'^[0-9]*[<>]+&?[0-9-]*$|^&>+$')
 ENV_ASSIGNMENT = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*=')
+LEADING_ASSIGNMENT = re.compile(
+	r"""\s*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)=(["']?)/[A-Za-z0-9_./+@-]*\2[ \t]*(?:;|&&|\n)""")
+VARIABLE_PATH = re.compile(r'^\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))(?:/.*)?$')
+VARIABLES_CD_SETS = {"PWD", "OLDPWD"}
 GIT_OPTIONS_TAKING_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env"}
 HEREDOC_START = re.compile(r"""<<<|<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([^\s;&|<>()'"]+))""")
 CONTINUING_OPERATORS = ("&&", "||", "|")
@@ -40,7 +44,9 @@ CONTEXT_FLAG = re.compile(r'^-([ABC]\d*|\d+)$')
 
 MSG_CD_GIT = (
 	"Do not combine `cd` and `git` in one command: changing into an untrusted directory\n"
-	"before git exposes you to bare-repository attacks. Use `git -C <path> <args>`."
+	"before git exposes you to bare-repository attacks. Nothing in this command ran. Drop the `cd`, or\n"
+	"write `git -C /absolute/path <args>`. A variable works only when the command opens by setting it\n"
+	"to a literal absolute path: `W=/absolute/path; cd $W; git -C $W <args>`."
 )
 MSG_LOAD = (
 	"Manufacturing machine load needs explicit, per-instance permission from the user.\n"
@@ -237,11 +243,34 @@ def split_pieces(command, nested):
 	return pieces
 
 
-def git_targets_absolute_path(tokens):
+def absolute_path_variables(command):
+	"""Return the variables `command` opens by setting to a literal absolute path and never sets again.
+
+	Only the opening run of assignments counts: a later one may be skipped (`false && W=/x`), and an
+	empty variable makes `git -C` read the current directory.
+	"""
+	names = set()
+	index = 0
+	while match := LEADING_ASSIGNMENT.match(command, index):
+		names.add(match.group(1))
+		index = match.end()
+	# A mention that is not an expansion (`read W`, `for W in`, `W=`) may set the variable again.
+	return {name for name in names - VARIABLES_CD_SETS
+		if len(re.findall(r'(?<!\$)(?<!\$\{)\b%s\b' % name, command)) == 1}
+
+
+def is_absolute_path(path, variables):
+	if os.path.isabs(path):
+		return True
+	match = VARIABLE_PATH.match(path)
+	return bool(match) and (match.group(1) or match.group(2)) in variables
+
+
+def git_targets_absolute_path(tokens, variables):
 	"""True when a global `-C` before the subcommand names an absolute path."""
 	index = 1
 	while index < len(tokens) and tokens[index].startswith("-"):
-		if tokens[index] == "-C" and index + 1 < len(tokens) and os.path.isabs(tokens[index + 1]):
+		if tokens[index] == "-C" and index + 1 < len(tokens) and is_absolute_path(tokens[index + 1], variables):
 			return True
 		index += 2 if tokens[index] in GIT_OPTIONS_TAKING_VALUE else 1
 	return False
@@ -295,7 +324,7 @@ def pipeline_runs_shell(commands, owner):
 	return False
 
 
-def check_cd_git(pieces):
+def check_cd_git(command, pieces):
 	"""Deny a git command that reads the directory a `cd` entered.
 
 	A plain git is safe only before the first `cd` and before any loop or
@@ -303,11 +332,12 @@ def check_cd_git(pieces):
 	"""
 	if not any(tokens[0] in ("cd", "pushd") for _, tokens in pieces):
 		return
+	variables = absolute_path_variables(command)
 	unsafe = False
 	for _, tokens in pieces:
 		if tokens == REORDERED_MARKER or tokens[0] in ("cd", "pushd"):
 			unsafe = True
-		elif tokens[0] == "git" and unsafe and not git_targets_absolute_path(tokens):
+		elif tokens[0] == "git" and unsafe and not git_targets_absolute_path(tokens, variables):
 			deny(MSG_CD_GIT)
 
 
@@ -448,7 +478,7 @@ def check_scope(command, cwd):
 	"""Apply every rule to one shell scope; return the scopes nested in it."""
 	nested = []
 	pieces = split_pieces(command, nested)
-	check_cd_git(pieces)
+	check_cd_git(command, pieces)
 	check_load(command, pieces)
 	check_sweep(pieces, cwd)
 	check_git_grep(pieces)

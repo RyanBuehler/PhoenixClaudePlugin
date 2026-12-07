@@ -70,7 +70,10 @@ that needs a build; list those under Verification in your report.">
    runs it once per stack, after review.
 7. Run the Verification Commands and fix failures.
 8. Self-review against each acceptance criterion.
-9. Commit with a message referencing the label (one commit per challenge, in ID order).
+9. Run the quick audits, which need no build (DEFER included), and fix what they report:
+   `python3 Tools/format.py --files=branch`, `python3 Tools/audit.py --group=code` and
+   `python3 Tools/audit.py --group=style`, from the worktree root.
+   Commit with a message referencing the label (one commit per challenge, in ID order).
 10. Report.
 
 Do not end your turn with edits unverified or uncommitted: the orchestrator cannot resume you. A
@@ -89,6 +92,8 @@ build that outruns the command timeout is waited out with the wait script, not b
   with its proposed ApprovedTerms line, under `## Names Pending Confirmation`. A `SIGNOFF` does not
   stop you: keep the name and list it there with the sense you meant; never add a
   `Docs/NamingSignoffs.txt` line yourself.
+- A criterion you cannot meet as written is a question: report NEEDS_CONTEXT, quoting it and saying
+  why. Never deliver less, or a narrower reading, and report it met.
 - Stay inside the challenge's scope unless leaving it is necessary.
 - Cite only what exists. Before referencing a helper, type, toolchain, tool, inspector page,
   script, vendored dependency or directory, in code, comments, commit messages or prose, confirm it

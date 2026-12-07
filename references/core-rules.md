@@ -74,7 +74,7 @@ below are under `${CLAUDE_PLUGIN_ROOT}`; `Docs/` paths are in the Phoenix reposi
 
 - Search with `git grep` — it sees only your worktree's tracked files, while a root-wide
   `grep -r` or `find` also sweeps `.forge*/`, `.bootstrap-out/` and `.claude/worktrees/`.
-- Confirm an absence with a second form — `git grep` exits 0 both on no match and on a pathspec
+- Confirm an absence with a second form — `git grep` exits 1 both on no match and on a pathspec
   that matched nothing.
 - Under zsh (Linux hosts), quote every glob-bearing flag and a bare `===`, and pass a pattern
   containing `>` with `-e` — an unmatched glob aborts the line and reads as a search miss.
