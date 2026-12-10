@@ -66,7 +66,8 @@ blocks the merge.
    says what the thing is) or `doubtful`. For each doubtful name, it gives the shape of the problem,
    the siblings it compared against, a better name from approved words, and the Lexicon entry or
    ApprovedTerms line that would settle it.
-3. Interactive runs ask Ryan about each doubtful name with AskUserQuestion. Describe the name by its
+3. Interactive runs ask Ryan about each doubtful name with AskUserQuestion (core rules §Conduct says
+   what counts as an answer). Describe the name by its
    shape and role, put the suggested name first, and offer the Lexicon or ApprovedTerms entry as an
    option. Under `/phoe:execute`, with nobody to ask, post the doubtful names as one comment on the
    challenge (`"$CRUCIBLE" challenge comment --label=<LABEL> --body-file=<path>`) and continue.

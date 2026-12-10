@@ -45,7 +45,10 @@ Follow [challenge workflow](../../references/challenge-workflow.md) §1.
 4. Pick the highest priority (critical > high > medium > low), then the lowest ID. If nothing is
    eligible, tell the user and stop.
 
-**For a label:** `"$CRUCIBLE" challenge show --label=<LABEL>`.
+**For a label:** `"$CRUCIBLE" challenge show --label=<LABEL>`. A `backlog` challenge was set aside
+until something held: check the deferral conditions recorded in its description or comments against
+`origin/main` and Crucible. If they hold, implement it like a `todo` one; if any does not, or none
+is recorded, ask the user before claiming it.
 
 **Resuming.** If `.claude/handoffs/<LABEL>-checkpoint.md` exists, say "Resuming from checkpoint"
 with its summary. The challenge is already `active` and its worktree exists, so enter that worktree
@@ -54,14 +57,12 @@ Remaining Work. Delete the checkpoint once the implementation passes verificatio
 
 ## 3. Claim, context and worktree
 
-1. Claim the challenge and create and enter its worktree, based on `origin/main`, per
-   [challenge workflow](../../references/challenge-workflow.md) §3. Run everything after this from
-   the worktree.
-2. Show the title, description, acceptance criteria and verification steps.
-3. Read the comments: `"$CRUCIBLE" challenge comments --label=<LABEL>`. They are newer than the
-   description and win where the two disagree; name the stale description text and what you
-   followed instead.
-4. If the challenge is in a saga, `"$CRUCIBLE" saga show --label=<SAGA_LABEL>` and show its position
+1. Check its contract against `origin/main`, claim it, and create and enter its worktree, based on
+   `origin/main`, per [challenge workflow](../../references/challenge-workflow.md) §3. Run
+   everything after this from the worktree.
+2. Show the title, description, acceptance criteria and verification steps, and the description
+   text step 1's check found superseded by a comment or ruling.
+3. If the challenge is in a saga, `"$CRUCIBLE" saga show --label=<SAGA_LABEL>` and show its position
    and the saga's progress.
 
 ## 4. Explore
@@ -134,8 +135,8 @@ every mechanically verifiable criterion is met.
 3. Gate on dispatch briefs §7. For each CRITICAL or WARNING, act per §6, commit, re-run
    `/phoe:verify` and Step 7, re-freeze, and re-run both reviewers. A WARNING you judge a false
    positive or out of scope goes to the user, with your reasoning, to waive; never drop one silently,
-   and record each waiver in the report. If the trend stalls, stop and show the user the
-   round-by-round findings.
+   and record each waiver in the report. When §7 says stop, show the user the round-by-round
+   findings.
 4. Leave SUGGESTION and NOTE findings out of the report unless one is particularly insightful.
 
 Squashing review fixups into one commit is optional; leave nothing uncommitted.
@@ -177,7 +178,8 @@ Show saga progress (`"$CRUCIBLE" saga show --label=<SAGA_LABEL>`) when in a saga
 - the branch, `challenge/<branch-label>`;
 - sibling and doc reconciliation (the required line from §6), and any waived WARNING or re-cut
   candidate;
-- **PR #<N>** and its URL, or "branch left local; not pushed";
+- **PR #<N>**, its URL and its mergeability as of the challenge workflow §5 check, or "branch left
+  local; not pushed";
 - that the challenge is in `review` for the user to inspect.
 
 Do not merge the PR. The challenge moves to `merged` only once landing is proven

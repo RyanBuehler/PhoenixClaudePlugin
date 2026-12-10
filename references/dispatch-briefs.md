@@ -59,10 +59,17 @@ transcribe a hash or extend a short one by hand: a near-miss makes every range c
 itself, hand it the ref instead. Re-resolve both after every fix commit.
 Never hand a reviewer "the staged diff"; the index moves while you work.
 
-**Ship the contract verbatim.** Interpolate the whole `"$CRUCIBLE" <kind> show --label=<LABEL>`
-output under `## Challenge Contract (verbatim from Crucible)` (`## Bug Contract` for a bug). The
-reviewer cannot reach Crucible, and without the exact criteria it invents a contract from the code
-and blocks on it.
+**Ship the contract verbatim, as a file.** Write the whole `"$CRUCIBLE" <kind> show
+--label=<LABEL>` output, then its `<kind> comments --label=<LABEL>` output, the saga's `DESIGN:`
+entries and any drift notes ([challenge workflow](challenge-workflow.md) §3 step 1 says which text
+wins), to `~/.claude/jobs/<id>/tmp/<LABEL>-contract.md` (`/tmp/<LABEL>-contract.md` outside a
+background job). Append the PR body for the spec reviewer: where a PR exists (a fixup or a
+re-review), `gh pr view <N> --json body -q .body`; before the first review, the drafted body
+(`/phoe:execute` 4e). Give the
+file's absolute path under `## Challenge Contract (verbatim from Crucible)` (`## Bug Contract` for a
+bug). The reviewer cannot reach Crucible, and without the exact criteria it invents a contract from
+the code and blocks on it. Point at files rather than inlining them: a large brief comes back
+truncated.
 
 **Generate the file list from the range**, `git diff --name-only "$REVIEW_BASE".."$REVIEW_SHA"`,
 never from the contract's `Files` field, which was written before the work and goes stale. Pass the
@@ -204,8 +211,8 @@ preamble has them read the file.
 
 ## 4. Reviewer prompts
 
-Each prompt is the opening below, then the contract (§2), the preamble (§3), the read-only clause
-(§1) and this closing line:
+Each prompt is the opening below, then "Read the contract file at <path> first." (§2), the preamble
+(§3), the read-only clause (§1) and this closing line:
 
 > End your report with a `## Workflow Friction` section listing anything that made this review
 > harder than it should have been — missing context, ambiguous spec, undocumented convention,
@@ -214,8 +221,9 @@ Each prompt is the opening below, then the contract (§2), the preamble (§3), t
 **Spec reviewer.**
 
 > Review spec compliance for <kind> `<label>`: every acceptance criterion met, nothing extra beyond
-> the contract. Give a pass/fail line per criterion with evidence. Files changed (generated from the
-> range): <list>.
+> the contract. Give a pass/fail line per criterion with evidence; judge criteria about the PR text
+> against the PR body at the end of the contract file. Files changed (generated from the range):
+> <list>.
 
 **Quality reviewer.** For a bug, add the bracketed sentence.
 
@@ -313,8 +321,7 @@ instruction verbatim:
 - **Re-arm the negative control after the last edit**; one run from before it proves nothing.
 - **Check the directions, not just the fixes.** Verify a design justification before briefing it
   ("the API doesn't allow X": grep the API), and settle contradicting reviewers from the source, not
-  by vote. When three rounds in a row each close one finding and open another, the shape is wrong:
-  stop adding guards and ask what object the obligations want to be.
+  by vote.
 
 ## 7. The review gate
 
@@ -323,13 +330,18 @@ instruction verbatim:
 - **Failed dispatch.** A return with no tool use, no verdict, or a fragment left by an overload
   (529) or rate limit (429) is not a pass. Re-dispatch it once with the same prompt rather than a
   smaller model, and do not start a deciding round near a usage limit.
-- **After a fix**, commit, re-resolve the range (§2), and re-run every reviewer: a fix can introduce
-  new defects of any class.
+- **After a fix**, ask what its new code does with partial input (an empty list, a missing field, a
+  half-written file), then commit, re-resolve the range (§2), and re-run every reviewer: a fix can
+  introduce new defects of any class.
 - **Convergence.** Judge only once every reviewer has returned (two early returns once looked like
   8 → 3 blocking before the adversarial pass added 8). Compare the blocking count (CRITICAL plus
-  WARNING) to the previous round's. Converging (fewer, and no new blocker on surface no round asked
-  for) earns another narrow pass; findings against surface a previous round demanded are expected,
-  not thrashing. Stalled or regressing means stop. Five rounds is the backstop.
+  WARNING) to the previous round's; findings against surface a previous round demanded are expected,
+  not thrashing. If the gate is still unmet after two fix rounds (the review after the second fix
+  still runs), stop and take the round-by-round findings to Ryan. Stop sooner when the count stalls
+  or rises, when fixes keep adding mechanism the findings did not ask for (a new flag, state or
+  subsystem), when a fix's new machinery draws new findings, or when the same root cause comes back
+  with a new edge. A cause that keeps coming back means the shape is wrong: stop adding guards and
+  propose a redesign (what object do the obligations want to be?).
 - **When review cannot run** (the Agent tool is forbidden, or dispatches keep dying), the gate is
   unmet, not passed. Say so in the report and the PR body, naming the gate; substitute mutation
   testing with armed and reverted negative controls, one defect at a time, as a stated stand-in; and

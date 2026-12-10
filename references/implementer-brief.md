@@ -1,8 +1,8 @@
 # Implementer brief
 
 The prompt `/phoe:execute` gives each implementer. The subagent has no conversation context, so
-fill every section. A group's implementer gets one set of Challenge-through-Saga-Context sections
-per member.
+fill every section. A group's implementer gets one Challenge and one Saga Context section per
+member.
 
 ## Contents
 
@@ -22,22 +22,9 @@ path: the main copy can be stale, and an Edit after reading it fails "File has n
 ## Challenge
 Title: <title>
 Label: <label>
-Description: <description>
-
-## Comments (verbatim from `crucible challenge comments --label=<label>`; "none" if empty)
-<comments>
-
-## Strategy
-<numbered strategy, or "No strategy provided; use your judgment based on the codebase">
-
-## Acceptance Criteria
-<numbered criteria>
-
-## Verification Commands
-<commands>
-
-## Affected Files
-<files expected to change>
+Contract: <absolute path of the contract file (dispatch-briefs.md §2): the verbatim `challenge show`
+and `challenge comments` output and any drift notes>. Read it first; its strategy, acceptance
+criteria, verification commands and affected files are your spec.
 
 ## Saga Context
 <saga name, this challenge's position, what earlier challenges accomplished>
@@ -62,7 +49,7 @@ that needs a build; list those under Verification in your report.">
 2. Read the affected files and ground the approach in Phoenix's own patterns: UI in
    Mosaic/Tessera/Emblema, input in Impulse, the renderer in Aurora/Prism/Vulkan. Do not generalize
    from ImGui, Qt, React or memory; grep for an analogous feature and mirror its shape.
-3. Follow the strategy, or plan from what you read.
+3. Follow the contract's strategy, or plan from what you read when it has none.
 4. Implement.
 5. Write trials for new public interfaces or non-trivial logic; not for build-system or config
    changes or pure wiring.

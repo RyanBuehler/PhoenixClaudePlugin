@@ -54,6 +54,8 @@ below are under `${CLAUDE_PLUGIN_ROOT}`; `Docs/` paths are in the Phoenix reposi
   fillers, fork storms, `-j` above the core count — because the host is shared with the user and
   other agents, and orphaned load is blamed on whoever runs next.
   `references/machine-load.md` has the self-limiting form and how to read a starved host.
+- A missing AskUserQuestion answer is not consent: ask again. A pick whose notes carry a question
+  or concern asks for feedback: answer it and wait for his reply before implementing.
 - Keep AI attribution out of commits, PRs, comments and tags — no `Co-Authored-By` trailer, no
   "Generated with" banner.
 

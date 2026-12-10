@@ -30,8 +30,8 @@ Ask Ryan one AskUserQuestion that covers both decisions: whether to add the bind
 - A new domain needs Ryan's approval; say in the question that the domain is new.
 - Explain the feature and what the key names inside the question, with an example call.
 
-Keep working on the rest of the procedure while the question is pending. An unanswered question
-is not consent: do not ship, and do not write that Ryan approved, until he answers.
+Keep working on the rest of the procedure while the question is pending, but do not ship, or write
+that Ryan approved, until he answers (core rules §Conduct says what counts as an answer).
 
 ## 3. Declare the row in the owning module's table
 

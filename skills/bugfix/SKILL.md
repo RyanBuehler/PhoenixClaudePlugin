@@ -114,13 +114,13 @@ Follow [challenge workflow](../../references/challenge-workflow.md) §4.
 1. Commit the fix on the branch (`git add -A`, then a message referencing the label) and freeze the
    range ([dispatch briefs](../../references/dispatch-briefs.md) §2).
 2. Dispatch the quality reviewer (with the bug sentence), and once it passes, the adversarial
-   reviewer on the same SHA, per dispatch briefs §1-§4: `Explore`, read-only, with the verbatim
-   `## Bug Contract` from `"$CRUCIBLE" bug show --label=<LABEL>` and the preamble. No PR opens
+   reviewer on the same SHA, per dispatch briefs §1-§4: `Explore`, read-only, with the contract
+   file (dispatch briefs §2, under `## Bug Contract`) and the preamble. No PR opens
    without the adversarial pass.
 3. Gate on dispatch briefs §7. For each CRITICAL or WARNING, act per §6, commit, re-run
    `/phoe:verify` and Step 8, re-freeze, and re-run both reviewers. A WARNING you judge a false
    positive or out of scope goes to the user, with your reasoning, to waive; record each waiver in the
-   report. If the trend stalls, stop and show the user the round-by-round findings.
+   report. When §7 says stop, show the user the round-by-round findings.
 
 Squashing review fixups is optional; leave nothing uncommitted.
 

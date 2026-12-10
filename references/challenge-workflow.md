@@ -57,13 +57,26 @@ label is evidence to show the user, not proof.
 
 ## 3. Claim and worktree
 
-1. `"$CRUCIBLE" <kind> show --label=<LABEL>`; confirm it is still `todo`, since a parallel session
-   may have claimed it.
+1. `"$CRUCIBLE" <kind> show --label=<LABEL>` and `<kind> comments --label=<LABEL>`; confirm it is
+   still `todo` (or a `backlog` one `/phoe:implement` Step 2 accepted), since a parallel session may
+   have claimed it. Then check the contract against `origin/main`, because a contract that no longer
+   matches main is the commonest cause of wasted review rounds:
+   - every `affected_files` path exists there (`git cat-file -e origin/main:<path>`), unless the
+     contract says the change creates it;
+   - every symbol and mechanism it says it uses or extends exists there under that name
+     (`git grep -n -w -F <symbol> origin/main`), and every Forge command and option its verification
+     names exists in `origin/main:Applications/Forge`;
+   - a saga it names as precedent has the status it claims (`saga show`);
+   - its criteria agree with each other, with its comments and, in a saga, with the design log
+     (`"$CRUCIBLE" saga comments --label=<SAGA_LABEL>`, the `DESIGN:` entries, §6a), and each trial
+     it asks for can reach the code it names. A comment or ruling newer than the description wins;
+     name the superseded text and follow it.
+
+   Stop before claiming and ask Ryan about each mismatch, naming the path, symbol or saga. A rename
+   he confirms goes into the record (`<kind> update`) and, as a drift note (`old -> new`), under the
+   verbatim contract in every brief (dispatch briefs §2).
 2. Claim it before creating anything, so a parallel session cannot take it:
    `"$CRUCIBLE" <kind> move --label=<LABEL> active`. If you drop it later, move it back to `todo`.
-   In a saga, read its design log (`"$CRUCIBLE" saga comments --label=<SAGA_LABEL>`, the
-   `DESIGN:` entries, §6a): a ruling newer than the challenge's text wins over it. Name the
-   superseded text and follow the ruling.
 3. From the main repo root:
    ```bash
    git worktree add .claude/worktrees/<kind>-<branch-label> -b <kind>/<branch-label> <base-ref>
@@ -76,7 +89,8 @@ label is evidence to show the user, not proof.
    refuses native `Write`/`Edit` in a worktree the session has not entered; entering by path keeps
    them working and takes no removal ownership. A relative path resolves against the current
    directory, so from inside one worktree it names a nested one. Nothing stops edits to a previous
-   worktree: `ExitWorktree(keep)` before entering the next.
+   worktree: `ExitWorktree(keep)` before entering the next. Never enter another worktree while a
+   subagent is working: the guard then refuses every command that subagent runs, even `pwd`.
 5. Bootstrap Forge, which a fresh worktree lacks (`Applications/Forge/.bootstrap-out/forge`):
    ```bash
    python3 ${CLAUDE_PLUGIN_ROOT}/scripts/forge_wait.py start --log <worktree>/.forge-wait/bootstrap.log -- python3 <worktree>/Applications/Forge/Scripts/bootstrap.py
@@ -148,6 +162,10 @@ echo "Opened PR #${PR_URL##*/}: ${PR_URL}"
   its output for a URL and check `gh pr list --head <branch>` before retrying; a blind retry
   duplicates the PR. `git ls-remote origin <branch>` says whether a push landed; the
   `origin/<branch>` tracking ref can be stale.
+- Before reporting a PR ready, `git fetch origin main` and test its merge
+  (`git merge-tree --write-tree origin/main <branch>`, against the parent branch for a stack layer;
+  exit 1 is a conflict, any other nonzero exit an error). Report its mergeability with the
+  `origin/main` SHA you checked: a PR reported green and mergeable goes stale as main moves.
 - Call it **PR #<N>** in narration and reports, never a bare URL.
 - Then remove only the worktree (`ExitWorktree(keep)` first if you are in it). The branches carry the
   open PR. Later fixes for review comments, conflicts or CI use `/phoe:pr-fixup`.
@@ -254,7 +272,8 @@ modules, flags, JSON keys, refusal text). Names used only in trials need no conf
    `Docs/StyleGuide.md` §Naming a new symbol and `Docs/Lexicon.md`, to recommend the best name for
    each.
 3. Ask Ryan with AskUserQuestion, public and wire-visible names first, the best candidate as the
-   recommended option. The `SIGNOFF` names go in the same round: sign off as written, or a rename.
+   recommended option (core rules §Conduct says what counts as an answer). The `SIGNOFF` names go
+   in the same round: sign off as written, or a rename.
 4. Apply each rename on the branch by hand, never with a bulk regex, and commit an approved word's
    `Docs/ApprovedTerms.txt` line on the branch. A signed-off name gets its
    `Scope::Name  # <sense>` line in `Docs/NamingSignoffs.txt`, kept sorted; a rejected one is renamed. A name added by a later review fix is confirmed the

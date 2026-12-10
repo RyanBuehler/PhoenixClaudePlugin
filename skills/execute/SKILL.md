@@ -128,11 +128,9 @@ both compete equally.
    it runs if Ryan settles the gate there, and is skipped otherwise.
 8. Audit each selected challenge against `origin/main`. Unrelated PRs do deliver challenges; where
    the work is done, say so and move the challenge rather than producing an empty diff.
-9. Check each remaining contract against `origin/main` before any implementer sees it: every file
-   and symbol it names exists (or is one it creates), its criteria agree with each other and with
-   the saga's `DESIGN:` entries, and each trial it asks for can reach the code it names. A moved path or renamed symbol is
-   corrected in the implementer's and reviewers' briefs as a **drift note** (`old -> new`, under the
-   verbatim contract) and in the record. Anything that changes what was asked goes to Step 3a.
+9. Run the contract check ([challenge workflow](../../references/challenge-workflow.md) §3 step 1)
+   on each remaining challenge before any implementer sees it. Each mismatch goes to Step 3a
+   instead of stopping the run.
 
 **For `<saga-label>`:** `"$CRUCIBLE" --json saga show --label=<SAGA_LABEL>`. Its todo challenges,
 in saga order, form one stack. Orphans are not included.
@@ -180,7 +178,8 @@ Before any claim or worktree, sweep every selected challenge (description, strat
 - a scope fork: a new mechanism, module, code home, binding domain or MCP tool;
 - a requirement that needs large new machinery or a new audit, confirmed even when the contract
   spells it out;
-- a contract problem Step 2 item 9 found: contradicting criteria, or a trial that cannot be written;
+- a mismatch Step 2 item 9 found: a missing path or symbol, a stale precedent, contradicting
+  criteria, or a trial that cannot be written;
 - an implicit blocker (Step 2 item 5) he may judge stale, and work the audit (Step 2 item 8) found
   already delivered, before moving it;
 - a production name the contract already fixes (type, module, flag, JSON key, refusal text). Names
@@ -191,8 +190,9 @@ Read-only `Explore` subagents may split the sweep, within the concurrency cap. T
 in one AskUserQuestion round (several calls when there are more than 4 questions), each with the
 recommended option first. Read the code an option depends on before offering it. Apply the answers before 4a: record design rulings through the
 decision-time pass ([challenge workflow](../../references/challenge-workflow.md) §6a), rewrite the
-criteria they change, drop what he skips, and re-plan stacks and groups. A challenge whose question
-goes unanswered is skipped, and the report leads with its open question.
+criteria they change, drop what he skips, and re-plan stacks and groups. Core rules §Conduct says
+what counts as an answer; a challenge whose question is still unanswered after one re-ask is
+skipped, and the report leads with its open question.
 
 After this round the run is autonomous. A question that surfaces later takes its existing path
 (NEEDS_CONTEXT, a block, or the 4d naming round) and goes in the feedback log as one the sweep
@@ -241,6 +241,7 @@ main repo root, with these differences:
 - `<base-ref>` is `origin/main` for an independent challenge or a stack's bottom, and
   `challenge/<parent-branch-label>` for a layer above it. Record that tip as the layer's **parent
   SHA**: its review base, restack point and PR range start.
+- §3 step 1's contract check already ran at Step 2 item 9, and Step 3a settled what it found.
 - A group member after the first reuses the group's worktree; claim it as normal.
 - Skip §3 step 4 (entering); 4b places implementers.
 - Bootstrap Forge (§3 step 5) only in a worktree that will build: a verification point or
@@ -255,14 +256,17 @@ verification point or checkpoint and DEFER elsewhere.
 
 **Placing an implementer.** The Agent tool has no `cwd`: a subagent inherits the orchestrator's. In
 a background session a subagent gets native `Write`/`Edit` and `git` only in the one worktree the
-orchestrator has entered with `EnterWorktree(path=<absolute path>)`; entering another revokes the
-previous one.
+orchestrator has entered with `EnterWorktree(path=<absolute path>)`. Entering another revokes that,
+and the guard then refuses every command of a subagent still working, even `pwd` ([challenge
+workflow](../../references/challenge-workflow.md) §3 step 4).
 
 - **Serial:** enter A, dispatch A, await it, enter B, and so on. Use it only when one layer is
   ready, or a stack's layers wait on each other; parallelism comes from independent stacks.
 - **Parallel (default when 2 or more layers are ready):** dispatch up to 4 at once and tell each to author files through Bash (single-quoted
   heredocs for new files, a `python` exact-string replace with `assert count == 1` for edits).
-  Their `git` is refused, so the orchestrator enters each worktree in turn to commit for it.
+  Their `git` is refused, so the orchestrator commits for them once the batch drains: wait until
+  every running subagent (reviewers included) has returned, then enter each finished worktree in
+  turn and commit.
 - Use the general-purpose agent. Never pass `isolation: "worktree"`: it creates a fresh worktree
   off main and ignores the prepared branch. The `phoe:invoke-*` specialists carry it, so they are not
   implementers. Never let a subagent call `EnterWorktree`; it reports success and then breaks Bash.
@@ -354,6 +358,9 @@ group is reviewed once, over the whole branch, with every member's contract in e
 Assemble and dispatch per [dispatch briefs](../../references/dispatch-briefs.md) §1-§4: `Explore`
 with the read-only clause, a frozen range (a stack layer's base is its parent SHA), the verbatim
 contract, a build state saying `/phoe:verify` runs after review, the preamble, and the §4 prompts.
+Before dispatch, draft the layer's PR body (Summary and trailers, [challenge
+workflow](../../references/challenge-workflow.md) §5) at the end of the contract file, so the spec
+reviewer can check criteria about the PR text.
 
 ### 4f. Handle review results
 
@@ -367,9 +374,9 @@ For each layer, in ID order:
 - **Blocking** (spec FAIL, or a quality or adversarial CRITICAL or WARNING): dispatch a fix
   subagent with every reviewer's blocking findings and the verbatim instruction from
   [dispatch briefs](../../references/dispatch-briefs.md) §6, split into narrow passes when the set
-  is large. Then re-run all three reviewers and judge convergence by dispatch briefs §7. When the
-  trend stalls, regresses or hits the backstop, block the challenge with the full feedback and the
-  round-by-round trend, keep its branches, and move on. With no human to waive one, an unresolved
+  is large. Then re-run all three reviewers and judge convergence by dispatch briefs §7. When §7
+  says stop, block the challenge with the full feedback and the round-by-round trend, keep its
+  branches, and move on. With no human to waive one, an unresolved
   WARNING blocks.
 - **SUGGESTION** (quality or adversarial, merged and deduplicated): dispatch a triage subagent. It
   implements each suggestion that is in scope, correct and valuable, and defers the rest as a
@@ -460,8 +467,8 @@ Feedback logged to: .claude/AGENT_FEEDBACK.md
 
 Also include:
 
-- Each stack bottom-to-top: each PR as **PR #<N>** with URL, its base, its strategy and where it
-  was verified (profiles), plus "merge bottom-up with 'Create a merge commit', never 'Update
+- Each stack bottom-to-top: each PR as **PR #<N>** with URL, its base, its strategy, where it
+  was verified (profiles) and its mergeability as of the challenge workflow §5 check, plus "merge bottom-up with 'Create a merge commit', never 'Update
   branch'".
 - The reconciliation outcome (4g), suggestion triage counts, `## Also Noticed` items, waived or
   unmet gates, and every skipped candidate with its reason.
