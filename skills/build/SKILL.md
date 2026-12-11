@@ -14,7 +14,7 @@ compile edge.
 
 ## Arguments
 
-- **`<target>`** — *(optional)* one of `engine`, `crucible`, `forge`, `forgegui`, `vigil`, `vigil-gui`
+- **`<target>`** — *(optional)* one of `engine`, `crucible`, `forge`, `forge-gui`, `vigil`, `vigil-gui`
   (default: `engine`).
 
 ## What This Command Owns
@@ -130,10 +130,10 @@ terminal it refuses. On a refusal or a prompt, stop and show the user the listed
 
 ---
 
-# Tool Targets (`crucible`, `forge`, `forgegui`, `vigil`, `vigil-gui`)
+# Tool Targets (`crucible`, `forge`, `forge-gui`, `vigil`, `vigil-gui`)
 
 The tool applications are ordinary Forge profiles — build them exactly like the engine. A plain app
-name is its command-line build and a `-gui` name its windowed one (`forgegui` predates the hyphen):
+name is its command-line build and a `-gui` name its windowed one:
 `vigil` answers the verbs but opens no viewer, so build `vigil-gui` when you need the viewer. The
 same holds for the `-gcc` and `-windows` variants (`vigil-gcc`/`vigil-gui-gcc`,
 `vigil-windows`/`vigil-gui-windows`). Crucible is command line only.
@@ -142,7 +142,7 @@ same holds for the `-gcc` and `-windows` variants (`vigil-gcc`/`vigil-gui-gcc`,
 |------------|------------|--------------------------------------|
 | `crucible` | `crucible` | `crucible`, `crucible-server`        |
 | `forge`    | `forge`    | `forge`                              |
-| `forgegui` | `forgegui` | `forgegui`                           |
+| `forge-gui`| `forge-gui`| `forge-gui`                          |
 | `vigil`    | `vigil`    | `vigil` (no viewer)                  |
 | `vigil-gui`| `vigil-gui`| `vigil` (with the VigilGUI viewer)   |
 
@@ -150,7 +150,7 @@ Building the `crucible` profile produces **both** `crucible` and `crucible-serve
 
 ```bash
 FORGE=$(forge_bin) || { python3 Applications/Forge/Scripts/bootstrap.py && FORGE=$(forge_bin); }
-TARGET=crucible   # or forge, forgegui, vigil, vigil-gui
+TARGET=crucible   # or forge, forge-gui, vigil, vigil-gui
 
 "$FORGE" configure "$TARGET" --json
 "$FORGE" build     "$TARGET" --json

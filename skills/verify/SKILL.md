@@ -114,7 +114,7 @@ Forge's own trials**, so a change under `Applications/Forge/` can be green here 
 
 - **The local set is `editor`, plus what the change owns.** Always `editor` — it is the coverage
   hub for engine trials. Add the app profile whose own directory you changed (`vigil`,
-  `crucible`, `forgegui`; `vigil-gui` for `Applications/Vigil/Modules/VigilGUI/`), the plugin
+  `crucible`, `forge-gui`; `vigil-gui` for `Applications/Vigil/Modules/VigilGUI/`), the plugin
   profile below for an Editor plugin, and `forge` when the builder, a recipe
   (`Applications/Forge/Recipes/*.recipe.json`) or a module manifest changed. A PR runs a `Test:`
   workflow only when it touches that workflow's paths, and `vigil-gui` builds only in `Nightly`, so
