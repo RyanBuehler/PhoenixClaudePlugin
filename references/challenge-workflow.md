@@ -132,7 +132,7 @@ Do not silently pick the stronger reading of an ambiguous design doc; that is th
 ```bash
 git push -u origin <kind>/<branch-label>
 git diff --shortstat <pr-base>...HEAD   # the "Own change" line
-PR_URL=$(gh pr create --head <kind>/<branch-label> --base <pr-base> [--draft] --title "<title>" --body "$(cat <<'EOF'
+PR_URL=$(gh pr create --head <kind>/<branch-label> --base <pr-base> --title "<title>" --body "$(cat <<'EOF'
 ## Summary
 <2-4 bullets: what the branch does; for a bug, the bug, its root cause and the fix>
 
@@ -148,7 +148,7 @@ echo "Opened PR #${PR_URL##*/}: ${PR_URL}"
 - Every PR targets `main` or is a layer of a **GitHub native stack** whose bottom PR targets
   `main`. Never leave an ordinary PR based on another branch: its Merge button lands it on that
   branch, not main. A branch built on another unmerged branch is a native stack layer: open it with
-  `--base <parent-branch> --draft` and link it at once (`gh stack link <parent-pr> <child-pr>`,
+  `--base <parent-branch>` and link it at once (`gh stack link <parent-pr> <child-pr>`,
   bottom to top, PR numbers not branches), then confirm the stack with `gh stack view`. A stack is
   linear: one parent per layer, no forks; a second branch on the same parent stacks on the first.
   If the stack cannot be linked (no `gh stack` extension, a fork, a link refusal), do not open the
@@ -167,8 +167,37 @@ echo "Opened PR #${PR_URL##*/}: ${PR_URL}"
   exit 1 is a conflict, any other nonzero exit an error). Report its mergeability with the
   `origin/main` SHA you checked: a PR reported green and mergeable goes stale as main moves.
 - Call it **PR #<N>** in narration and reports, never a bare URL.
+- Never open a PR as a draft: a draft does not run CI.
 - Then remove only the worktree (`ExitWorktree(keep)` first if you are in it). The branches carry the
   open PR. Later fixes for review comments, conflicts or CI use `/phoe:pr-fixup`.
+
+### Watch until it lands
+
+Once the PR is open, the session that opened it watches it until it lands or closes, the way
+`/steward` would (a skill agents cannot start). Start one watch per open PR with Bash
+`run_in_background` and go on with other work; the harness wakes the session when it exits:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/pr_watch.py <N> --repo <owner/name>
+```
+
+It exits on the first finding and, while the PR is open, prints the command that resumes the watch
+without repeating what it already reported. Act on each finding, then resume:
+
+- `merged <sha>`: prove landing (§2; a stack layer can merge into its parent branch) and run §7.
+- `closed without merging`: stop and report it.
+- `CI failed`: read `gh run view <id> --log-failed`. Fix a failure the branch causes per
+  `/phoe:pr-fixup`, without a verify (the push re-runs CI). A runner fault or a failure main also
+  has is reported, not fixed; `gh run rerun <id> --failed` once if it looks transient.
+- `conflicts with <base>`: merge the base in per `/phoe:pr-fixup` and push.
+- `review activity`: handle it per `/phoe:pr-fixup`; replies stay drafted for Ryan.
+- `CI passed`: report the PR ready, with the mergeability check above.
+
+After two fix rounds on one PR, stop: report what is left and end its watch; a later session's §2
+still detects the landing. A watch that ends `STILL_OPEN` (a week) or `GH_FAILING` is reported,
+not restarted. Where a background command cannot run, a timer (`ScheduleWakeup`, `Monitor`) may
+poll the same script instead. Never merge, approve or enable auto-merge: only Ryan merges, and
+`hooks/bash-guard.py` refuses `gh pr merge`.
 
 ## 6. Reconcile siblings and docs
 
@@ -213,7 +242,7 @@ not wait for the pre-merge pass.
 
 ## 7. After landing
 
-Whichever session proves landing (§2) does this, usually not the one that opened the PR.
+Whichever session proves landing (§2, or the §5 watch) does this.
 
 1. `"$CRUCIBLE" <kind> move --label=<LABEL> merged`. This archives it;
    `<kind> unarchive --label=<LABEL>` restores it to `todo`. If that completes the saga, post a
@@ -222,7 +251,7 @@ Whichever session proves landing (§2) does this, usually not the one that opene
    "none" when the log is empty. Show it to the user.
 2. Run §6 against the merged diff.
 3. If an open PR is based on this branch (`gh pr list --base <kind>/<branch-label>`), retarget it
-   (`gh pr edit <N> --base main`) and mark it ready (`gh pr ready <N>`) before deleting the branch.
+   (`gh pr edit <N> --base main`) before deleting the branch.
 4. Clean up from the main checkout per `references/concluding-work.md`, skipping what is gone
    (`ExitWorktree(keep)` first if you are in the worktree):
    ```bash
@@ -280,7 +309,9 @@ modules, flags, JSON keys, refusal text). Names used only in trials need no conf
    same way before the push; rebuild and re-run the trials it touches.
    Run `python3 Tools/Audit/naming.py` after every rename and before the commit; a name it flags
    is renamed, or proposed to Ryan if it is an unapproved word, never exempted.
-5. If Ryan does not answer this session, open the PR with `--draft`, comment each name (`SIGNOFF`
-   names included, unrecorded) on its challenge as pending Ryan's confirmation, and lead the run's
-   report with them. An unrecorded `SIGNOFF` fails CI (`--require-signoffs`) until his answer is
-   applied.
+5. If Ryan does not answer this session, open the PR (not as a draft) with
+   `**Names pending Ryan's confirmation; do not merge yet.**` as its body's first line, comment
+   each name (`SIGNOFF` names included, unrecorded) on its challenge as pending Ryan's
+   confirmation, and lead the run's report with them. An unrecorded `SIGNOFF` fails CI
+   (`--require-signoffs`) until his answer is applied; when the watch reports that failure, leave
+   it unfixed and end the watch.

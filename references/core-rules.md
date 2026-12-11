@@ -48,8 +48,7 @@ below are under `${CLAUDE_PLUGIN_ROOT}`; `Docs/` paths are in the Phoenix reposi
   module keyword), confirm it is on or near the cited line; if it is not, ask the reviewer what
   they meant — line numbers drift across PR updates.
 - Give every Bash call absolute paths, or a `cd` in the same call — a subagent's shell resets its
-  directory, and a worktree and the main checkout are separate trees. A git command after a `cd`
-  takes `git -C <absolute path>`; the hook refuses a plain one.
+  directory, and a worktree and the main checkout are separate trees.
 - Ask before each instance of machine load — CPU spinners, `stress`, memory balloons, disk
   fillers, fork storms, `-j` above the core count — because the host is shared with the user and
   other agents, and orphaned load is blamed on whoever runs next.
@@ -93,7 +92,8 @@ below are under `${CLAUDE_PLUGIN_ROOT}`; `Docs/` paths are in the Phoenix reposi
 - Treat `forge clean` and `forge build --clean` as destructive. If Forge refuses or asks, stop and
   ask the user, and never add `--force` yourself, because the build tree holds files Forge did not
   produce, such as saved Editor projects, and `--force` deletes them permanently.
-- Push and open PRs without asking; `hooks/push-gate.py` checks git identity and credentials first.
+- Push and open PRs without asking, never as drafts (they skip CI), then watch each until it lands
+  (challenge workflow §5); `hooks/push-gate.py` checks git identity and credentials first.
 - Add tool permissions to `~/.claude/settings.json`, not `.claude/settings.local.json`, so they
   apply in every checkout and worktree.
 

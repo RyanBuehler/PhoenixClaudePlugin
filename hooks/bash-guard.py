@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """PreToolUse hook: deny Bash forms the operating guide prohibits.
 
-Covers four rules that are mechanical to check: `git` run after a `cd`,
-manufactured machine load, recursive grep/find sweeps of a worktree root, and
-the `git grep` forms that read as a false miss.
+Covers five rules that are mechanical to check: `git` run after a `cd`,
+manufactured machine load, recursive grep/find sweeps of a worktree root,
+the `git grep` forms that read as a false miss, and merging a pull request,
+which only the user does.
 """
 
 import glob
@@ -67,6 +68,11 @@ MSG_GIT_GREP_CHAIN = (
 	"`git grep A && git grep B` never runs B after a miss, which reads as a false absence.\n"
 	"Chain with `;`."
 )
+MSG_MERGE = (
+	"Only Ryan merges pull requests. Nothing in this command ran. Report the PR as ready and keep\n"
+	"watching it with scripts/pr_watch.py until it lands."
+)
+MERGE_ENDPOINT = re.compile(r'(^|/)pulls/[^/]+/merge$')
 
 
 def deny(reason):
@@ -474,6 +480,16 @@ def check_git_grep(pieces):
 			seen_pattern = True
 
 
+def check_merge(pieces):
+	for _, tokens in pieces:
+		if not tokens or os.path.basename(tokens[0]) not in ("gh", "gh.exe"):
+			continue
+		if tokens[1:3] == ["pr", "merge"]:
+			deny(MSG_MERGE)
+		if tokens[1:2] == ["api"] and any(MERGE_ENDPOINT.search(token) for token in tokens[2:]):
+			deny(MSG_MERGE)
+
+
 def check_scope(command, cwd):
 	"""Apply every rule to one shell scope; return the scopes nested in it."""
 	nested = []
@@ -482,6 +498,7 @@ def check_scope(command, cwd):
 	check_load(command, pieces)
 	check_sweep(pieces, cwd)
 	check_git_grep(pieces)
+	check_merge(pieces)
 	return nested + shell_argument_texts(pieces)
 
 

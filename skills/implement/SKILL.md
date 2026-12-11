@@ -182,7 +182,9 @@ Show saga progress (`"$CRUCIBLE" saga show --label=<SAGA_LABEL>`) when in a saga
   local; not pushed";
 - that the challenge is in `review` for the user to inspect.
 
-Do not merge the PR. The challenge moves to `merged` only once landing is proven
+Do not merge the PR; watch it until it lands ([challenge
+workflow](../../references/challenge-workflow.md) §5, Watch until it lands). The challenge moves to
+`merged` only once landing is proven
 ([challenge workflow](../../references/challenge-workflow.md) §2).
 
 **On landing**, here or in a later run's Step 2: run challenge workflow §7, then report the next

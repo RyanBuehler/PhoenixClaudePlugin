@@ -400,5 +400,22 @@ class GitGrepTests(BashGuardTestCase):
 		self.assertAllowed("git grep -n Symbol -- '*.cppm'")
 
 
+class MergeTests(BashGuardTestCase):
+	def test_denies_pr_merge(self):
+		self.assertDenied("gh pr merge 5047 --merge")
+
+	def test_denies_pr_merge_inside_a_chain(self):
+		self.assertDenied("git fetch origin && gh pr merge 5047")
+
+	def test_denies_the_merge_endpoint(self):
+		self.assertDenied("gh api -X PUT repos/RyanBuehler/Phoenix/pulls/5047/merge")
+
+	def test_allows_reading_a_pull_request(self):
+		self.assertAllowed("gh pr view 5047 --json state,mergeable")
+
+	def test_allows_the_pull_request_endpoint(self):
+		self.assertAllowed("gh api repos/RyanBuehler/Phoenix/pulls/5047")
+
+
 if __name__ == "__main__":
 	unittest.main()

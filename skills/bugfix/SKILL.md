@@ -150,6 +150,8 @@ the reproduction no longer triggers), the branch `bug/<branch-label>`, **PR #<N>
 "branch left local; not pushed"), any waived WARNING, and that the bug is in `review` for the user
 to inspect.
 
-Do not merge the PR. The bug moves to `merged` only once landing is proven; then run
+Do not merge the PR; watch it until it lands ([challenge
+workflow](../../references/challenge-workflow.md) §5, Watch until it lands). The bug moves to
+`merged` only once landing is proven; then run
 [challenge workflow](../../references/challenge-workflow.md) §7 steps 1 and 4 (move it to `merged`,
 clean up).

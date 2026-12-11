@@ -4,8 +4,8 @@
 
 - Independent work: one PR per branch, based on main.
 - Tightly coupled small work: one combined PR.
-- Dependent work: a GitHub native stack of PRs, each based on its parent's branch, the layers above
-  the bottom as drafts. Every PR targets main or is a native stack layer whose bottom targets main;
+- Dependent work: a GitHub native stack of PRs, each based on its parent's branch, none as a draft
+  (a draft does not run CI). Every PR targets main or is a native stack layer whose bottom targets main;
   an ordinary PR based on another branch is never left open, and a layer that cannot be linked waits
   unopened until its parent lands. The owner merges bottom-up with "Create a merge commit", never "Update branch", so a
   parent's commits keep their identity on main. The repository also allows squash and rebase merges,
@@ -27,8 +27,8 @@ rewrites; never hide a force push inside an extension command
 1. Give every layer its own named worktree. Record the trunk, the ordered PR URLs, each head branch
    and SHA, its predecessor PR, and the exact parent SHA in each child's history. Check ancestry
    (`git merge-base --is-ancestor <parent-sha> <child-sha>`) and keep the child-only range.
-2. Open the bottom PR against main and each child against its predecessor, as a draft:
-   `gh pr create --base <parent-branch> --head <child-branch> --draft --body-file <file>`, with the
+2. Open the bottom PR against main and each child against its predecessor:
+   `gh pr create --base <parent-branch> --head <child-branch> --body-file <file>`, with the
    dependency and child range in the body.
 3. To make it a native stack, link the existing PRs bottom-to-top with
    `gh stack link <bottom-pr-url> <child-pr-url>` if the installed extension supports it. Pass PR
@@ -51,9 +51,9 @@ rewrites; never hide a force push inside an extension command
    child-only diff and re-verify. Fast-forward a local branch only when possible; if the remote was
    rewritten, keep local work and use a fresh worktree on the fetched head.
 6. An ordinary dependency PR is retargeted to main (`gh pr edit <N> --base main`) before it is
-   marked ready. A native child is ready only while its verified stack identity lands it on the
+   reported ready. A native child is ready only while its verified stack identity lands it on the
    trunk. If the parent landed into another branch, the stack disappeared or the base is stale,
-   keep the child a draft and repair it; never merge a child into an abandoned parent branch. State
+   say on the child that it must not merge yet and repair it; never merge a child into an abandoned parent branch. State
    can race: re-read it at the readiness boundary, and if landing happened mid-recovery, inspect
    main's actual contents before publishing a replacement. Never apply the child twice.
 
