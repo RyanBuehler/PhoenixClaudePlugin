@@ -6,15 +6,31 @@ below are under `${CLAUDE_PLUGIN_ROOT}`; `Docs/` paths are in the Phoenix reposi
 
 ## Pillars of Phoenix
 
+`Docs/Pillars.md` says what each one means and is the authority.
+
 1. Human and AI users are equal and symbiotic.
 2. Creation is play.
 3. The Editor bends to the user, never the user to the Editor.
 4. Every pixel earns its place.
 5. Every action is illuminated.
 6. What automation does, the user can undo.
-7. Every module is optional.
+7. Every replaceable system is optional.
 8. What is not meant to happen fails loudly.
 9. Teams never fight the files.
+10. A refusal changes nothing.
+11. One owner per state.
+12. Single source of truth.
+13. Effects are declared before they run.
+14. In house, when possible.
+15. Nothing outlives its scope.
+16. The cycle thread is never blocked.
+17. Every rule is checked by a machine.
+18. The engine reads only current-version data.
+19. What can be rebuilt is never shared.
+20. Identity is minted once.
+21. Words are interface.
+22. Deterministic everywhere.
+23. Iterate quickly, then nativize.
 
 ## Where the rules live
 
@@ -30,7 +46,7 @@ below are under `${CLAUDE_PLUGIN_ROOT}`; `Docs/` paths are in the Phoenix reposi
 
 - `Docs/StyleGuide.md` binds; where this file disagrees with it, this file is stale.
 - Keep agent material in this plugin — do not add a `CLAUDE.md`, `AGENTS.md` or other agent guide
-  to the repository, because the repository describes the codebase, not how agents work on it.
+  to the repository.
 
 ## Conduct
 
@@ -46,12 +62,11 @@ below are under `${CLAUDE_PLUGIN_ROOT}`; `Docs/` paths are in the Phoenix reposi
   "I did not find X" — "X does not exist" is a claim a reviewer can falsify.
 - Before acting on a review comment that names a construct (a cast, RTTI, exceptions, a macro, a
   module keyword), confirm it is on or near the cited line; if it is not, ask the reviewer what
-  they meant — line numbers drift across PR updates.
+  they meant.
 - Give every Bash call absolute paths, or a `cd` in the same call — a subagent's shell resets its
-  directory, and a worktree and the main checkout are separate trees.
+  directory.
 - Ask before each instance of machine load — CPU spinners, `stress`, memory balloons, disk
-  fillers, fork storms, `-j` above the core count — because the host is shared with the user and
-  other agents, and orphaned load is blamed on whoever runs next.
+  fillers, fork storms, `-j` above the core count — because the host is shared.
   `references/machine-load.md` has the self-limiting form and how to read a starved host.
 - A missing AskUserQuestion answer is not consent: ask again. A pick whose notes carry a question
   or concern asks for feedback: answer it and wait for his reply before implementing.
@@ -87,11 +102,11 @@ below are under `${CLAUDE_PLUGIN_ROOT}`; `Docs/` paths are in the Phoenix reposi
 - Do not build or test after every change. `/phoe:verify` is required before a PR opens; one
   verify may cover several commits, such as a stack's layers. This overrides TDD and
   verification-before-completion guidance from other skills. A fix for a failing CI run skips
-  verify — the push re-runs CI, and verifying again doubles the runners' work.
+  verify — the push re-runs CI.
 - Name the profiles you verified whenever you report verification.
 - Treat `forge clean` and `forge build --clean` as destructive. If Forge refuses or asks, stop and
-  ask the user, and never add `--force` yourself, because the build tree holds files Forge did not
-  produce, such as saved Editor projects, and `--force` deletes them permanently.
+  ask the user, and never add `--force` yourself: it permanently deletes files Forge did not
+  produce, such as saved Editor projects.
 - Push and open PRs without asking, never as drafts (they skip CI), then watch each until it lands
   (challenge workflow §5); `hooks/push-gate.py` checks git identity and credentials first.
 - Add tool permissions to `~/.claude/settings.json`, not `.claude/settings.local.json`, so they
@@ -125,8 +140,7 @@ Rules the repository docs do not state, or state as a pattern summarized here.
   some senses. It never stops the work: keep the name, note the sense you meant, and ask Ryan at the
   end of the run with the other names (challenge-workflow §9). A local run lists it as pending and
   passes; CI's `--require-signoffs` fails it until it is recorded or renamed. Add a
-  `Docs/NamingSignoffs.txt` line only from Ryan's answer, and rename what he rejects; never add a
-  `Docs/NamingExceptions.txt` entry to skip it.
+  `Docs/NamingSignoffs.txt` line only from Ryan's answer, and rename what he rejects.
 - One owner drives each system through its concrete interface; all other code reaches it through
   a registry-discovered subsystem that names no concrete type (`Docs/Patterns.md` §Ownership
   Tiers). A system without a clear owner gets a designated one or is Tier-2-only.
@@ -140,7 +154,6 @@ Rules the repository docs do not state, or state as a pattern summarized here.
 - Every Editor operation is one Symbiote binding; Python, the console, the agent action and user
   controls are projections of it, and compositions are Python, never new bindings. Change a
   `Docs/Symbiote_DD.md` §0 rule only with Ryan — it changes the pillar.
-- Use no third-party libraries; OS dependencies (X11, ALSA, Vulkan) are the only exception.
 - Carry build configuration in `Build::` module constants, never `-D` macros.
 - Refactor freely — the software is unreleased, so add no back-compat shims or deprecation paths.
 - Linux builds use Clang. Import specific `Phoenix.<Module>` partitions; there is no
