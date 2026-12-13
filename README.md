@@ -70,7 +70,7 @@ These set `disable-model-invocation: true`, so they cost no context until you ty
 | `/phoe:plan` | Brainstorm, design, and decompose a feature into a Crucible Saga with ordered, commit-sized Challenges |
 | `/phoe:execute` | Autonomously execute N Crucible challenges via subagents |
 | `/phoe:frontend-design` | Generate an interactive HTML playground for iterating on UI layout and styling |
-| `/phoe:scaffold-module` | Create a new module using `Tools/create_module.py` |
+| `/phoe:scaffold-module` | Create a new module or plugin with `forge module create` |
 | `/phoe:gc-worktrees` | Remove worktrees whose branch has provably landed on origin/main — dry-run first, PR-confirmed |
 | `/phoe:edit-plugin` | Edit this plugin and bump its version |
 

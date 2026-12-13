@@ -30,7 +30,7 @@ Design from the tree. Read the README and manifest of each module you touch, and
   dynamic plugins; `Applications/<App>/` holds apps with their own `Modules/` and `Plugins/`.
 - **Modules are peers, never nested.** Each is discovered from its `*Manifest.json`; depth comes
   from `requires_module` edges, which Forge walks into the closure. `optional_module` emits
-  `Build::Is<Peer>Enabled` without pulling the peer in. `Tools/create_module.py`
+  `Build::Is<Peer>Enabled` without pulling the peer in. `forge module create`
   (`/phoe:scaffold-module`) creates the shape.
 - **Platform selection is declarative.** `PlatformLiaison` names no platform; per-OS liaisons list
   `platforms` and `exclusive_modules`. Shared code never branches on the platform by preprocessor.

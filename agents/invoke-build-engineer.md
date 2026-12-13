@@ -34,8 +34,8 @@ host is shared; check load before a cold build and never generate artificial loa
 - **Build configuration flows through `Build::` constants** from one resolver, never `-D` macros.
   Toolchain and sanitizer flags live in Forge's `FlagEmitter`, never in a module.
 - **Manifests.** Modules and apps are discovered from `*Manifest.json`. The authoritative key set
-  is `KNOWN_FIELDS` in `Tools/validate_metadata.py` and `ParseManifest` in `ManifestRegistry.cpp`;
-  grep those rather than copying a sibling. `requires_module` is walked into the closure;
+  is the field tables in ForgeCore's `ManifestParse.cpp`, and Forge refuses a manifest that breaks them,
+  naming the file and the field; read those rather than copying a sibling. `requires_module` is walked into the closure;
   `requires_test_module` is not; `optional_module` emits `Build::Is<Peer>Enabled` without pulling
   the peer in.
 

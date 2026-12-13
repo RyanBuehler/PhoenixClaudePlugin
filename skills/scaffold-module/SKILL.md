@@ -1,34 +1,28 @@
 ---
 name: scaffold-module
-description: Create a new Phoenix engine module using the project's create_module.py scaffolding tool.
+description: Create a new Phoenix module or plugin with forge module create or forge plugin create.
 disable-model-invocation: true
 ---
 
-Create a new module using the project's scaffolding tool. Supports interactive and non-interactive modes.
+Create a new module or plugin with Forge. `Applications/Forge/README.md` in the Phoenix repository
+documents the command.
 
-## Arguments
+## 1. Create it
 
-- **`<name>`** — *(optional)* module name for non-interactive mode
-- **`<type>`** — *(optional)* module type: `Module`, `Plugin`, `External`, or `Submodule`
-
-## 1. Run Scaffolding Tool
-
-**Interactive mode** (no arguments):
+`forge` is `Applications/Forge/.bootstrap-out/forge`; build it with `/phoe:build` if it is missing.
+Run one of these from the worktree root:
 
 ```bash
-python3 Tools/create_module.py
+forge module create <Name> --category=<Category> [--requires=<Module>,...]   # engine module
+forge module create <Name> --app=<App> [--requires=<Module>,...]             # application's module
+forge plugin create <Name> [--app=<App>] [--requires=<Module>,...]           # plugin
 ```
 
-**Non-interactive mode** (arguments provided):
-
-```bash
-python3 Tools/create_module.py --name <NAME> --type <TYPE>
-```
-
-Additional flags for non-interactive mode:
-- `--deps Core,Engine` — specify dependencies
-- `--parent <MODULE> --parent-type Module` — for submodules
+- `<Category>` is a directory of `Engine/Modules` (Assets, Audio, Core, Cortex, ...). Ask the user when
+  the category or the name is not clear, because both are lasting.
+- Forge writes the whole module or nothing, and a refusal says why. Fix what it names and run it again;
+  never write the files by hand.
 
 ## 2. Report
 
-Tell the user what was created — the directory structure, CMakeLists.txt, description JSON, and initial source/header/trial files.
+Tell the user what Forge created: the directory, the manifest, the sources and the first trial.
