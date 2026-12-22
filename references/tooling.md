@@ -214,8 +214,8 @@ ensure_tool(exe, package)  # Auto-install via pip if missing
 - Ensure files have proper extensions (.cpp, .h, etc.)
 
 ### "Compilation database not found"
-Forge emits `compile_commands.json` into the profile's tree during configure, and `tidy.py`
-searches the `.forge/` trees for it. If it is missing, configure the profile:
+Forge emits `compile_commands.json` into the configuration's tree during configure, and `tidy.py`
+searches the `.forge/` trees for it. If it is missing, run `forge configure` for that configuration:
 
 ```bash
 forge configure editor-debug

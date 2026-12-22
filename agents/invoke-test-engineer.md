@@ -71,14 +71,14 @@ TRIAL("Fixture", "Loads")
 The procedures are `${CLAUDE_PLUGIN_ROOT}/skills/test/SKILL.md` and `skills/verify/SKILL.md`.
 
 ```bash
-forge build <profile>                       # forge test does not build; new files need configure
-forge test <profile> --name=<binary substring> --output-on-failure
-forge test <profile> --label=CORE_TRIAL|APP_TRIAL|PLUGIN_TRIAL|BENCHMARK_TRIAL
-forge test <profile> --require-executed-cases --timeout=<seconds>
+forge build <configuration>                 # forge test does not build; new files need configure
+forge test <configuration> --name=<binary substring> --output-on-failure
+forge test <configuration> --label=CORE_TRIAL|APP_TRIAL|PLUGIN_TRIAL|BENCHMARK_TRIAL
+forge test <configuration> --require-executed-cases --timeout=<seconds>
 <binary> --run <Category.Test> [--type unit|benchmark|rite]
 ```
 
-The `editor` profile builds trials in debug; `editor-debug` has trials off.
+The `editor` configuration builds trials in debug; `editor-debug` has trials off.
 
 ## Reading a green run
 
@@ -90,6 +90,6 @@ The `editor` profile builds trials in debug; `editor-debug` has trials off.
 
 ## Report
 
-Lead with the outcome: trials added or fixed, the profile, and executed, skipped and failed case
+Lead with the outcome: trials added or fixed, the configuration, and executed, skipped and failed case
 counts. Then the root cause of any failure with file and line, the negative-control result, and
 what is unverified, such as platforms or device-requiring cases.

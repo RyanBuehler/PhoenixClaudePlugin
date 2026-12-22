@@ -93,7 +93,7 @@ Skip this step when the only change is a CI-failure fix; the pushed commit's CI 
 Never run a full re-verify to confirm such a fix.
 
 For review feedback, check load first: this box is also a CI runner, so if a CI job or another
-build is running here, skip the build and let CI be the build. Otherwise run `/phoe:build` for the relevant profile. Do
+build is running here, skip the build and let CI be the build. Otherwise run `/phoe:build` for the relevant configuration. Do
 not run `/phoe:verify`; that gate is the user's. If the build fails, fix, commit and push again.
 
 ## 8. Backfill the review link

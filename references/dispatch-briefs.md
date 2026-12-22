@@ -81,19 +81,19 @@ affected/context distinction through:
 > doubt, trust the generated file list above, not the contract.
 
 **State the build state.** Name the warm build directory (e.g. `Applications/Forge/.forge/`) and
-whether a build has run on this branch; the profile the shared tree is configured for (editor and
+whether a build has run on this branch; the configuration the shared tree is configured for (editor and
 forge share one tree, and a tree warm for the other fails at link like a real defect); and which
-profiles were verified, or that verify runs after review, so its absence is not a finding. A profile
-the change edits must be in the verified set (`/phoe:verify` §2a).
+configurations were verified, or that verify runs after review, so its absence is not a finding.
+A configuration the change edits must be in the verified set (`/phoe:verify` §2a).
 
 **Resolve every design-doc reference** the contract or code cites (`Docs/Cortex_DD.md §4.6`): confirm
 the file and section exist in this worktree, and say so in the brief when one is absent, so no
 finding rests on a section that was never there.
 
 **Carry the evidence.** Report [targeted compilation](targeted-compilation.md) results with their
-exact TU and profile, apart from verified profiles. Each [negative control](negative-controls.md)
-witness gives its claim and path, mutation, executed case, intended failure, successful build and
-verified restoration.
+exact TU and configuration, apart from verified configurations. Each
+[negative control](negative-controls.md) witness gives its claim and path, mutation, executed case,
+intended failure, successful build and verified restoration.
 
 ## 3. Review dispatch preamble
 
@@ -195,8 +195,8 @@ preamble has them read the file.
 > included), before or after review as the brief states. Do not re-adjudicate include/import hygiene
 > or punt to `invoke-lint-agent` without a concrete contradiction in the diff. Caveats: a header
 > reached only transitively is reported `uncovered` while the summary still says "N files clean", so
-> header-only code may have had no analysis; and the compile database is profile-scoped, so a diff
-> spanning two profiles needs two lint runs.
+> header-only code may have had no analysis; and the compile database is configuration-scoped, so a
+> diff spanning two configurations needs two lint runs.
 >
 > **Ask what a green suite would still allow.** Build and test have caught none of the blocking
 > findings in these reviews. For each invariant the change claims, name the production mutation that

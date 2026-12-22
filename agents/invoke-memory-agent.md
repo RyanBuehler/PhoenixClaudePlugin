@@ -21,12 +21,12 @@ pass `--repository-root=<worktree>` to Forge.
 The host is shared, and a sanitizer tree is a second full build: check load before a cold build
 and never generate artificial load.
 
-## Sanitizer profiles
+## Sanitizer configurations
 
-Sanitizers are Forge build types whose flags live in `FlagEmitter`; select a profile, never
-hand-assemble flags. Each profile builds into its own tree under `Applications/Forge/.forge/`.
+Sanitizers are Forge build types whose flags live in `FlagEmitter`; select a configuration,
+never hand-assemble flags. Each configuration builds into its own tree under `Applications/Forge/.forge/`.
 
-| Profile | Build type | Catches |
+| Configuration | Build type | Catches |
 |---|---|---|
 | `editor-asan` | `debug-asan` | overflow, use-after-free, double free; LSan leak report at exit |
 | `editor-ubsan` | `headless-ubsan` | UB; built with `-fno-sanitize-recover=all`, so the first report ends the binary |
@@ -39,7 +39,7 @@ ASAN_OPTIONS=halt_on_error=1:abort_on_error=1 forge test editor-asan --name=<bin
 
 `forge test` does not build. `.github/workflows/weekly.yml` runs ASan and UBSan over the whole
 suite; there is no per-PR sanitizer lane. Phoenix has no MSan build type: it needs an instrumented
-standard library, so propose a `FlagEmitter` entry and profile to the owner rather than building
+standard library, so propose a `FlagEmitter` entry and configuration to the owner rather than building
 one. ASan, UBSan and Valgrind's `--track-origins=yes` cover most uninitialized-read hunts.
 ASan, TSan and MSan are mutually exclusive.
 
@@ -65,7 +65,7 @@ third where it was allocated. Fix at the ownership error, which is usually the f
 
 ## Valgrind
 
-A debug profile carries symbols; run the trial binary from its tree, for example
+A debug configuration carries symbols; run the trial binary from its tree, for example
 `valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exitcode=1
 Applications/Forge/.forge/<build_directory>/bin/<Module>_<TestSource> --run <Category.Test>`.
 Massif (`valgrind --tool=massif`, then `ms_print`) answers peak-heap questions. Write suppression
@@ -74,5 +74,5 @@ files to a scratch path, not the repo.
 ## Report
 
 Lead with the defect class and its root cause: the allocation, free and bad-access sites with file
-and line, and which owner is wrong. Then the evidence (profile, command, report excerpt), the fix,
+and line, and which owner is wrong. Then the evidence (configuration, command, report excerpt), the fix,
 the sanitizer re-run result with cases executed versus skipped, and what remains unverified.

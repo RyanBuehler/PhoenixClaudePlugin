@@ -55,7 +55,7 @@ cold, and all builds share a box that is also a CI runner.
   (4d), so one `/phoe:verify` covers every layer. Its implementer only builds; lower layers do not
   bootstrap or build, and their build-dependent Verification Commands run at the verification point.
 - Add a **checkpoint** (verify a lower layer in its own worktree) only when the layer edits a build
-  profile, Forge, the toolchain or CI; changes a module interface the layers above build against;
+  configuration, Forge, the toolchain or CI; changes a module interface the layers above build against;
   reports correctness concerns; or sits about five layers above the last checkpoint.
 - Fix and triage passes run an incremental `forge build` where the layer already builds, nothing
   where it defers. Verify after the last review round, not every round, and never re-verify a tree
@@ -338,9 +338,9 @@ Then integrate main, so one verify covers the renames and the integration:
    ```
 2. On conflict, `rebase --abort` and block that layer and every layer above it with "Rebase conflict
    with origin/main on files: <list>". Keep the branches.
-3. Run `/phoe:verify` in the verification point's worktree for the profiles `/phoe:verify` §2a
-   requires across every covered layer (one run covers one profile; never CI's lane set). Record
-   the profiles verified.
+3. Run `/phoe:verify` in the verification point's worktree for the configurations `/phoe:verify` §2a
+   requires across every covered layer (one run covers one configuration; never CI's lane set).
+   Record the configurations verified.
 4. Run every covered layer's Verification Commands.
 5. On failure, attribute it: the layer whose own range (`git diff --name-only <parent-sha>
    <layer-tip>`) touched the failing file; when none or several match, verify the midpoint layer. A
@@ -470,7 +470,7 @@ Feedback logged to: .claude/AGENT_FEEDBACK.md
 Also include:
 
 - Each stack bottom-to-top: each PR as **PR #<N>** with URL, its base, its strategy, where it
-  was verified (profiles) and its mergeability as of the challenge workflow §5 check, plus "merge bottom-up with 'Create a merge commit', never 'Update
+  was verified (configurations) and its mergeability as of the challenge workflow §5 check, plus "merge bottom-up with 'Create a merge commit', never 'Update
   branch'".
 - The reconciliation outcome (4g), suggestion triage counts, `## Also Noticed` items, waived or
   unmet gates, and every skipped candidate with its reason.

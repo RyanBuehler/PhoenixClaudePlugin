@@ -18,11 +18,11 @@ FORGE=$(forge_bin) || { python3 Applications/Forge/Scripts/bootstrap.py && FORGE
 ```
 
 If the engine hasn't been built yet, run `/phoe:build` first — the trial runner executes the
-binaries produced by a `configure` + `build` of the test profile.
+binaries produced by a `configure` + `build` of the test configuration.
 
-## 2. Profile
+## 2. Configuration
 
-Use `editor` — the debug engine profile, which has tests enabled. Its build type does not decide
+Use `editor` — the debug engine configuration, which has tests enabled. Its build type does not decide
 whether a display is available. `editor-release` has tests
 **disabled** and will not run trials.
 

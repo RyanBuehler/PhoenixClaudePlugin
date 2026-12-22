@@ -95,7 +95,7 @@ After a clean merge or rebase, inspect the integrated contract, regenerate throu
 recompute derived values from the complete list. If two siblings each add a stage to an N-stage
 pipeline, the result has both stages in the intended order and N+2 of them, even though each branch
 changed N to N+1 without a text conflict. Check call sites against updated signatures, recipe
-dependencies and fixture output, then verify the affected profiles. Record the sibling ranges, the
-overlap, the resulting count and order, and the verification. A text-clean integration is not
+dependencies and fixture output, then verify the affected configurations. Record the sibling ranges,
+the overlap, the resulting count and order, and the verification. A text-clean integration is not
 evidence of semantic correctness. These gates apply before execute's integration rebases and before
 publishing.

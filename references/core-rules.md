@@ -103,7 +103,7 @@ below are under `${CLAUDE_PLUGIN_ROOT}`; `Docs/` paths are in the Phoenix reposi
   verify may cover several commits, such as a stack's layers. This overrides TDD and
   verification-before-completion guidance from other skills. A fix for a failing CI run skips
   verify — the push re-runs CI.
-- Name the profiles you verified whenever you report verification.
+- Name the configurations you verified whenever you report verification.
 - Treat `forge clean` and `forge build --clean` as destructive. If Forge refuses or asks, stop and
   ask the user, and never add `--force` yourself: it permanently deletes files Forge did not
   produce, such as saved Editor projects.

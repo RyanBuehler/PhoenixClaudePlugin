@@ -32,7 +32,7 @@ Specialized subagents for different aspects of engine development.
 |-------|-------------|
 | `invoke-systems-designer` | Module architecture, interface design |
 | `invoke-rendering-designer` | Render graph, material system architecture |
-| `invoke-build-engineer` | Forge profiles, CI/CD, cross-platform builds |
+| `invoke-build-engineer` | Forge configurations, CI/CD, cross-platform builds |
 
 ### Graphics & Rendering
 | Agent | Description |

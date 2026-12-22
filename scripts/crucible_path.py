@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print the path of the newest Crucible CLI that Forge built in the main checkout.
 
-Forge places the binary under a per-profile subtree whose name varies with host and build config
+Forge places the binary under a per-configuration subtree whose name varies with host and build type
 (`crucible-windows/bin/crucible.exe`, `crucible/bin/crucible`, ...), in both the configured build
 tree and the bootstrap output. A stale copy still reports a plausible version, so the newest wins.
 The main checkout is resolved from git, so a worktree finds the binary the main checkout built.

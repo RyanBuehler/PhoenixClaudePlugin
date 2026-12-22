@@ -46,19 +46,19 @@ The host is shared; check load before a cold build and never generate artificial
 
 Forge owns every tree under `Applications/Forge/.forge/`; never hand-build one beside it. Binaries
 land in `Applications/Forge/.forge/<build_directory>/bin/` (the editor is `editor`), where
-`build_directory` comes from the profile in `Applications/Forge/Profiles/`; profiles in a shared
-build group share one tree.
+`build_directory` comes from the configuration in `Applications/Forge/Configurations/`;
+configurations in a shared build group share one tree.
 
-| Need | Profile |
+| Need | Configuration |
 |---|---|
 | Interactive session on the editor (symbols, no optimization) | `editor-debug` (trials off) |
 | A trial under the debugger | `editor` (debug, trials on) |
 | A release-only bug | `editor-release` or `editor-headless` |
 | A memory or UB symptom | hand to `invoke-memory-agent` (`editor-asan`, `editor-ubsan`) |
 
-`forge build <profile>` builds, and `forge test` does not. Pass `--jobs=N` for parallelism. A
-profile with symbols plus optimization for post-mortem work would be a new profile file, not an
-ad-hoc tree.
+`forge build <configuration>` builds, and `forge test` does not. Pass `--jobs=N` for parallelism.
+A configuration with symbols plus optimization for post-mortem work would be a new configuration
+file, not an ad-hoc tree.
 
 ## Debugger notes
 
@@ -78,5 +78,5 @@ ad-hoc tree.
 ## Report
 
 Lead with the root cause: file and line, the faulting state, and the chain from cause to symptom.
-Then the evidence (log excerpt, backtrace frames that matter, reproducer command and profile), the
+Then the evidence (log excerpt, backtrace frames that matter, reproducer command and configuration), the
 fix, the re-run result, and anything unverified, such as platforms you could not run.

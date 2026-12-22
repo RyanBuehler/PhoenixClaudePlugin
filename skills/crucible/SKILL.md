@@ -10,7 +10,7 @@ Crucible is the project's bespoke saga/challenge/bug tracker. A `crucible` CLI c
 ## Rules
 
 - **The server is managed externally.** Never `start`, `kill`, `probe`, `curl`, `pkill`, or otherwise touch `crucible-server` yourself. If commands fail to connect, that means checking reachability to glacius (is the LAN up, is `~/.config/crucible/config.json` pointed at the right host — see **Connecting to the server** below), not looking for a local process to start — there generally isn't one on this machine. Administering the service itself (start/stop/status/logs/update) is out of scope for this skill; see `Applications/Crucible/README.md` in the Phoenix repo for that.
-- **The binary is project-local, not on PATH.** Forge builds it under a per-profile subtree whose name varies by host/build, so resolve it with the script, which picks the newest copy:
+- **The binary is project-local, not on PATH.** Forge builds it under a per-configuration subtree whose name varies by host/build, so resolve it with the script, which picks the newest copy:
 
   ```bash
   CRUCIBLE=$(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/crucible_path.py) || exit 1

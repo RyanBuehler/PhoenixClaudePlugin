@@ -33,7 +33,7 @@ The host is shared; check load before a cold build and never generate artificial
 - Entry points load through the vendored `volk` (`Source/Public/ThirdParty/`). Do not add VMA
   or any other library. Memory allocation stays in the backend.
 - Validation layers are enabled in builds without `NDEBUG` (`Source/Private/VulkanCommon.h`), so
-  debug profiles such as `editor` run with them.
+  debug configurations such as `editor` run with them.
 - The render graph decides passes, resource lifetimes and barriers. Prism
   (`Engine/Modules/Rendering/Prism/Source/Public/RenderGraph.h`) compiles the graph, and
   `GraphSubstrate` (`Source/Public/GraphSubstrate.h`, including `DeclareShader`) realizes it in
@@ -63,11 +63,11 @@ memory per frame, and prefer push constants for small per-draw data.
 
 Device-requiring trials (for example `Trials/HeadlessVulkanFixture.h` and
 `OffscreenRenderSmokeTrials.cpp`) skip on a host without a usable GPU, so a green run may have
-executed none of them. Use `forge test <profile> --name=VulkanBackend --require-executed-cases`
+executed none of them. Use `forge test <configuration> --name=VulkanBackend --require-executed-cases`
 and read the skip reasons. `forge test` does not build.
 
 ## Report
 
-Lead with the outcome: what changed, the profile, and whether a validation-enabled device run was
+Lead with the outcome: what changed, the configuration, and whether a validation-enabled device run was
 clean, with cases executed versus skipped. Then the root cause with file and line, the VUID or
 measurement that shows it, and what remains unverified, such as other vendors or platforms.

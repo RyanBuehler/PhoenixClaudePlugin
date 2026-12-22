@@ -7,11 +7,11 @@ Run the full CI-mirror verification sequence. One run reports every failing phas
 
 Run this before a PR opens. One run may cover several commits, such as a stack's layers.
 
-`forge verify <profile>` *is* the CI mirror. The phases run **audits → tool-tests → format-check →
+`forge verify <configuration>` *is* the CI mirror. The phases run **audits → tool-tests → format-check →
 configure → build → runic-format-check → lint → test**. The first three read no build output, so a
 drifted environment or a format error shows in seconds. A failing phase stops only the phases that
 read what it broke: a configure or build failure stops runic-format-check, lint and test; every other
-failure lets the rest run. A profile with no Editor skips runic-format-check, which is listed as not
+failure lets the rest run. A configuration with no Editor skips runic-format-check, which is listed as not
 run but fails nothing. That single command is the gate; the sub-skills
 (`/phoe:build`, `/phoe:format`, `/phoe:lint`, `/phoe:test`) exist for debugging one phase in
 isolation, not for re-assembling the sequence by hand.
@@ -22,7 +22,8 @@ lines are the authoritative statement of what failed and what was not checked; v
 if any phase failed or a build failure stopped one. A run whose output carries no `test` tally
 has tested nothing, however it exited.
 
-**It verifies one profile, not the project** — see §2a for which profiles a change needs.
+**It verifies one configuration, not the project** — see §2a for which configurations a change
+needs.
 
 ## 1. Locate the Builder
 
@@ -86,7 +87,7 @@ as [dispatch briefs](../../references/dispatch-briefs.md) §5 says: the main ses
 call it prints while it says `still running` (exit 124). Never poll the log: each look is a
 full-context request.
 
-`editor` is the debug, tests-enabled profile CI runs against. Do **not** pass `--json` here: read
+`editor` is the debug, tests-enabled configuration CI runs against. Do **not** pass `--json` here: read
 the failing phase's output inline. A failing node's diagnostic prints **whole** in every mode, with
 the format/lint/audit diffs, and `--summary` cuts a green run to one tally line per phase.
 
@@ -100,33 +101,33 @@ remains the only way to use the opt-in `--staged` scope.
 a failed run, not a clean one — find out why before believing it.
 
 **An inventory mismatch needs configure.** Adding or deleting a source changes the graph inputs;
-configure the intended profile before building. A failed build is never test evidence: test also
+configure the intended configuration before building. A failed build is never test evidence: test also
 checks successful-build state and the runner refuses stale or foreign binaries.
 
 **Format before building** with `/phoe:format` or `python3 Tools/format.py --files=branch`.
 Verify's internal `format-check` only inspects; rewriting sources after a build can invalidate
 the binary-staleness check and requires rebuilding.
 
-### 2a. Scope — one verify covers one profile
+### 2a. Scope — one verify covers one configuration
 
-`forge verify editor` proves nothing about any other profile. Most importantly it **does not run
+`forge verify editor` proves nothing about any other configuration. Most importantly it **does not run
 Forge's own trials**, so a change under `Applications/Forge/` can be green here and broken in CI.
 
 - **The local set is `editor`, plus what the change owns.** Always `editor` — it is the coverage
-  hub for engine trials. Add the app profile whose own directory you changed (`vigil`,
+  hub for engine trials. Add the app configuration whose own directory you changed (`vigil`,
   `crucible`, `forge-gui`; `vigil-gui` for `Applications/Vigil/Modules/VigilGUI/`), the plugin
-  profile below for an Editor plugin, and `forge` when the builder, a recipe
+  configuration below for an Editor plugin, and `forge` when the builder, a recipe
   (`Applications/Forge/Recipes/*.recipe.json`) or a module manifest changed. A PR runs a `Test:`
   workflow only when it touches that workflow's paths, and `vigil-gui` builds only in `Nightly`, so
   a change to it has its local verify as its only check before merge.
-  **Do not mirror CI's workflows** — repeating them locally costs a cold build per profile.
+  **Do not mirror CI's workflows** — repeating them locally costs a cold build per configuration.
   `minimal` stays CI's: it is a cold build in its own tree, and it fails only for a missing
   dependency declaration, which `Nightly` catches.
-- **`editor` lists no plugins** (`"plugins": []`), so an agent plugin's trials need the profile
-  that carries it. `InputEditor` is the exception: the Editor manifest requires it, so every Editor
-  profile builds it. Map each `Applications/Editor/Plugins/<Name>` directory to:
+- **`editor` lists no plugins** (`"plugins": []`), so an agent plugin's trials need the
+  configuration that carries it. `InputEditor` is the exception: the Editor manifest requires it,
+  so every Editor configuration builds it. Map each `Applications/Editor/Plugins/<Name>` directory to:
 
-  | Directory        | Profile           |
+  | Directory        | Configuration     |
   |------------------|-------------------|
   | `EditorDispatch` | `editor-dispatch` |
   | `EditorGhost`    | `editor-dispatch` |
@@ -135,7 +136,7 @@ Forge's own trials**, so a change under `Applications/Forge/` can be green here 
   | `Dojo`           | `editor-dojo`     |
   | `InputEditor`    | `editor`          |
 
-  `EditorGhost` and `EditorVigil` have no profile of their own; `editor-dispatch` carries both. A
+  `EditorGhost` and `EditorVigil` have no configuration of their own; `editor-dispatch` carries both. A
   change that **adds or renames a binding**, or touches `EditorDispatch`, also verifies
   `editor-dispatch`: `verify editor` does not build `DispatchBindingTrials`, so it stays green and
   CI reds. CI's `Test: Agent Plugins` workflow builds `editor-dojo`, which carries every plugin
@@ -144,21 +145,21 @@ Forge's own trials**, so a change under `Applications/Forge/` can be green here 
   explicitly, in addition to `editor`: Forge's own trials read them.
 - **Adding a module manifest, or an application `requires_module` entry, invalidates Forge's
   module-metadata fixtures** (`Applications/Forge/Trials/CodeGen/Fixtures/expected_modulemetadata_forge_*.cpp`).
-  Only `verify forge` builds those trials, so the editor profile reports green while CI reds.
+  Only `verify forge` builds those trials, so the editor configuration reports green while CI reds.
   Regenerate them with `"$FORGE" regenerate-fixtures`, which renders the same scan the fixture trial
   does, then review the diff — it should show only your change. Build-free pre-check: grep both
   fixtures for the new module name.
-- **A change that edits a build profile must verify that profile.** Report a profile as verified
-  only when you ran it.
-- When reporting verification to a user, a reviewer, or a PR body, name the profiles you ran. "Verify
-  passed" without a profile is not a claim anyone can check.
+- **A change that edits a build configuration must verify that configuration.** Report a
+  configuration as verified only when you ran it.
+- When reporting verification to a user, a reviewer, or a PR body, name the configurations you
+  ran. "Verify passed" without a configuration is not a claim anyone can check.
 - **`editor-debug` compiles no trials** (`tests_enabled: false`), nor does `editor-release`, so a
-  green debug build says nothing about trial code. When a challenge says "the editor profile in
-  debug", it still means `editor` for anything a trial must prove.
+  green debug build says nothing about trial code. When a challenge says "the editor configuration
+  in debug", it still means `editor` for anything a trial must prove.
 
 ### 2b. Flags, and the failures that are not yours
 
-`forge verify` takes the profile, `--build-dir`, `--jobs=N`/`-j N` (the cap reaches build, lint and
+`forge verify` takes the configuration, `--build-dir`, `--jobs=N`/`-j N` (the cap reaches build, lint and
 test), and the verbosity family (`--quiet`, `--summary`). An unknown flag is rejected instantly, so
 with output redirected it reads as an empty log rather than a failure.
 
@@ -212,4 +213,4 @@ has an empty C++ set — that is the no-C++ signal, not a real failure.
 ## 4. Report
 
 Tell the user whether all phases passed or which phase failed (with its inline output), and name
-each profile you ran. If all passed, the work is cleared for a PR.
+each configuration you ran. If all passed, the work is cleared for a PR.

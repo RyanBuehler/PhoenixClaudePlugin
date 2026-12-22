@@ -110,7 +110,7 @@ build that outruns the command timeout is waited out with the wait script, not b
 Status: DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
 What was implemented: (summary)
 Tests added: (list or "N/A")
-Verification: (profiles verified, or "deferred" plus the commands deferred)
+Verification: (configurations verified, or "deferred" plus the commands deferred)
 Files changed: (list)
 Self-review: (per-criterion pass/fail)
 Concerns: (if DONE_WITH_CONCERNS)

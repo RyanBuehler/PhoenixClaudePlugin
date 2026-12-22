@@ -100,7 +100,7 @@ First confirm new names and the naming gate's `SIGNOFF` names in one round
 
 1. Re-run the reproduction steps: the bug no longer manifests.
 2. Run the bug's verification commands.
-3. Run `/phoe:verify` for the profiles its §2a requires, and name them in the report; a run that
+3. Run `/phoe:verify` for the configurations its §2a requires, and name them in the report; a run that
    aborts at the toolchain audit has tested nothing (§2b).
 
 Fix and re-run until everything passes.
@@ -145,7 +145,7 @@ its root cause and the fix; the trailer is `Crucible: #<id> <label>`, with no `S
 
 ## 13. Report
 
-Tell the user what was fixed and its root cause, the verification results (profiles named, and that
+Tell the user what was fixed and its root cause, the verification results (configurations named, and that
 the reproduction no longer triggers), the branch `bug/<branch-label>`, **PR #<N>** and its URL (or
 "branch left local; not pushed"), any waived WARNING, and that the bug is in `review` for the user
 to inspect.

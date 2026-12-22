@@ -76,5 +76,5 @@ state the expected duration before starting the loop. `forge test` does not buil
 
 Lead with the verdict: the race or deadlock, the two (or more) accesses or lock acquisitions with
 file and line, and the interleaving that triggers it. Then the fix and why its ordering is
-sufficient, the TSan or trial evidence you ran (profile, command, cases executed versus skipped),
+sufficient, the TSan or trial evidence you ran (configuration, command, cases executed versus skipped),
 and what remains unverified, such as GPU paths or platforms you could not run.

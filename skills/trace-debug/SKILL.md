@@ -46,7 +46,7 @@ Complete every step before placing a single trace.
 
 Run the repro steps twice unchanged. The bug must fire both times. If it fires once and passes once, **STOP** — a non-deterministic bug will poison every bisection round because a missing trace cannot be distinguished from "didn't trigger this run."
 
-Stabilize by narrowing the environment: pin random seeds (`std::mt19937`), force a single tick rate, disable subsystems that introduce asynchrony, or isolate the failing trial with `forge test <profile> --name='<name>'` (substitute `<profile>` for `editor-debug` or `editor-release`) and re-run it until you have confirmed it fails every time. If you cannot stabilize it, hand off to `invoke-concurrency-agent`.
+Stabilize by narrowing the environment: pin random seeds (`std::mt19937`), force a single tick rate, disable subsystems that introduce asynchrony, or isolate the failing trial with `forge test <configuration> --name='<name>'` (substitute `<configuration>` for `editor-debug` or `editor-release`) and re-run it until you have confirmed it fails every time. If you cannot stabilize it, hand off to `invoke-concurrency-agent`.
 
 ### 1.2 State the hypothesis in one sentence
 
@@ -102,19 +102,19 @@ Structural boundaries are where bugs hide (data crosses an interface, invariants
 
 ### 2.3 Build and reproduce
 
-Rebuild through Forge (which handles profile selection and env-suffixed tool paths):
+Rebuild through Forge (which handles configuration selection and env-suffixed tool paths):
 
 ```bash
 /phoe:build
 ```
 
-Always build through `/phoe:build`, and never oversubscribe the host with a hand-picked job count — that's a hard project rule. For test-case repros (substitute `<profile>` for `editor-debug` or `editor-release`):
+Always build through `/phoe:build`, and never oversubscribe the host with a hand-picked job count — that's a hard project rule. For test-case repros (substitute `<configuration>` for `editor-debug` or `editor-release`):
 
 ```bash
-forge test <profile> --name='<TrialName>' --summary
+forge test <configuration> --name='<TrialName>' --summary
 ```
 
-For engine repros: `Applications/Forge/.forge/<profile>/bin/editor`. If the repro requires interactive steps, ask the user for them once; after that, rebuild-reproduce autonomously each round.
+For engine repros: `Applications/Forge/.forge/<configuration>/bin/editor`. If the repro requires interactive steps, ask the user for them once; after that, rebuild-reproduce autonomously each round.
 
 **Fix compile errors in the instrumentation before re-reading code.** A trace that does not compile teaches you nothing.
 

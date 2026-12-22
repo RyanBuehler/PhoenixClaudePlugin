@@ -75,7 +75,7 @@ Draft a saga and break the work into commit-sized, ordered Challenges.
 - **Tags** — pipe-separated tags (e.g., `cpp|rendering`, `plugin|commands`, `tests`)
 - **Acceptance criteria** — what "done" looks like
 - **Strategy** — ordered implementation steps: patterns to follow (with file paths), functions/classes to extend, specific constraints, and step-by-step approach. Think of this as briefing a capable engineer who cannot ask questions. When creating challenges intended for `/phoe:execute`, the strategy must be thorough enough for fully autonomous implementation.
-- **Verification steps** — describe the **intent** of each verification in plain language, not the literal shell command. Write "build the editor in debug", "run the LayoutSorter tests", "confirm Aurora emits a resize event on window shrink" — never a literal invocation pinned to today's flags and output paths. The implementing agent resolves intent to the current invocation (Forge profiles, output paths), so literal commands go stale when the build system shifts. Intent must still be runnable — see spec rule 1 below.
+- **Verification steps** — describe the **intent** of each verification in plain language, not the literal shell command. Write "build the editor in debug", "run the LayoutSorter tests", "confirm Aurora emits a resize event on window shrink" — never a literal invocation pinned to today's flags and output paths. The implementing agent resolves intent to the current invocation (Forge configurations, output paths), so literal commands go stale when the build system shifts. Intent must still be runnable — see spec rule 1 below.
 - **Affected files** — only the files the change is expected to modify, so a reviewer can treat an
   unchanged entry as a real question. Files a reader needs only to judge the work go in
   **References** as `Context:` entries. The list is a hint, not a contract: the clean realization
@@ -90,7 +90,7 @@ Check every challenge against these before step 5; the spec reviewer checks the 
    verdict:
    - use the scoped search form (`git grep -n <pattern> -- '<pathspec>'`) — an unscoped search
      sweeps build trees and sibling worktrees;
-   - name a profile that builds on the target host *and* runs the trials in question;
+   - name a configuration that builds on the target host *and* runs the trials in question;
    - name the existing harness where one already performs the check;
    - require only steps performable against the branch;
    - mark a criterion that cannot be checked mechanically, so review effort goes to the ones that can.

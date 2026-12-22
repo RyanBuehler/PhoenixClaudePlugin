@@ -36,13 +36,13 @@ forge lint --build-dir=<path> --path-include=<regex> --timeout=<seconds>
 
 Forge takes each TU's flags and module imports from its build graph, so there is no compilation
 database step; do not run `Tools/tidy.py` or clang-tidy by hand. `--build-dir` is required once
-more than one profile is configured.
+more than one configuration is configured.
 
 Reading the result:
 - **An empty run is not a pass.** A branch selection with no C++ reports `SKIPPED`; `--staged` over
   an empty index fails. Compare the analyzed file count with the files that changed.
 - `skipped N files absent from the compilation database` is a coverage gap: those files are linted
-  by nothing under this profile. Report it.
+  by nothing under this configuration. Report it.
 - A timeout with no diagnostic is host starvation, not a finding.
 - Severity by check family: `bugprone-*` high; `performance-*` and `cppcoreguidelines-*` medium;
   `readability-*` and `modernize-*` low. A `NOLINT` without a one-line reason is itself a finding.
@@ -69,7 +69,7 @@ never sit behind `#ifdef` in shared code.
 ## Report
 
 ```
-## Lint: <scope>, <profile or build dir>, N files analyzed (M skipped)
+## Lint: <scope>, <configuration or build dir>, N files analyzed (M skipped)
 ### [ERROR|WARNING] check-name — file.cpp:45
 Problem, then a before/after fix.
 

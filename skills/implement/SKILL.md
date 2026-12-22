@@ -104,7 +104,7 @@ number, label, PR number, branch or date, and never narrates the change you just
 
 **Trials** are required for new public interfaces, non-trivial logic (algorithms, state machines,
 parsing, validation, calculations) and changed observable behavior. They are not required for
-build-system, profile or config-only changes, pure wiring to already-tested code, or platform code
+build-system, build configuration or config-only changes, pure wiring to already-tested code, or platform code
 only that platform's CI can exercise. Write them by dispatching the `invoke-test-engineer` prompt
 as a general-purpose agent with the absolute worktree path, the diff and the module context
 ([dispatch briefs](../../references/dispatch-briefs.md) §1), and ask it to end with a
@@ -116,7 +116,7 @@ First confirm new names and the naming gate's `SIGNOFF` names in one round
 ([challenge workflow](../../references/challenge-workflow.md) §9).
 
 1. Run the challenge's verification commands.
-2. Run `/phoe:verify` for the profiles its §2a requires.
+2. Run `/phoe:verify` for the configurations its §2a requires.
 
 Fix and re-run until everything passes.
 
@@ -174,7 +174,7 @@ Show saga progress (`"$CRUCIBLE" saga show --label=<SAGA_LABEL>`) when in a saga
 
 - what was implemented;
 - trials added (by name), or why none were needed;
-- verification results, naming the profiles;
+- verification results, naming the configurations;
 - the branch, `challenge/<branch-label>`;
 - sibling and doc reconciliation (the required line from §6), and any waived WARNING or re-cut
   candidate;

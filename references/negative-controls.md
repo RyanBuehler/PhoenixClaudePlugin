@@ -17,9 +17,9 @@ the same observable behavior proves them; do not add redundant control legs.
    artifact checking, not producer behavior. Rebootstrap if the producer is compiled into Forge.
    Run a Python mutation test with `PYTHONDONTWRITEBYTECODE=1` or `python3 -B`: a stale `.pyc`
    whose source has the same size and mtime gives a false pass.
-3. Build the mutated code successfully in the correct profile. A failed edit, configure,
+3. Build the mutated code successfully in the correct configuration. A failed edit, configure,
    compiler, or stale-binary refusal is unavailable behavioral proof, not a successful control.
-4. Run the case's binary through Forge: `forge test <profile> --name=<binary> --list-cases
+4. Run the case's binary through Forge: `forge test <configuration> --name=<binary> --list-cases
    --output-on-failure --require-executed-cases`. Those are `forge test` flags; a trial binary run
    directly takes `--list`, `--run` and `--verbose`.
    Confirm the actual case executed and failed at the intended assertion for the expected reason.
@@ -30,7 +30,7 @@ the same observable behavior proves them; do not add redundant control legs.
 6. Restore the saved bytes even after an error or interruption, confirm bytes and baseline diff,
    rebuild restored code and confirm green. Re-arm affected witnesses after later code/test edits.
 
-Report one row per witness: claim/path | mutation and match count | profile/build result |
+Report one row per witness: claim/path | mutation and match count | configuration/build result |
 actual executed case | intended failing assertion and observed diagnostic | restoration/green.
 Label source inspection as **structural** and inferred behavior as **deduced** when a behavioral
 witness cannot run. Neither is a substitute for a required executed control.

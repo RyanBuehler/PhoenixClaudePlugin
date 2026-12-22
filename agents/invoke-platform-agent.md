@@ -58,7 +58,7 @@ The host is shared; check load before a cold build and never generate artificial
 
 ## Building and testing each platform
 
-| Lane | Profile |
+| Lane | Configuration |
 |---|---|
 | Linux, trials | `editor` |
 | Windows, trials | `editor-windows-trials` (shared linkage) or `windows-trials` |

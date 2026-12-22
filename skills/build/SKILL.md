@@ -68,12 +68,13 @@ modification time, or a source is added or removed. The inputs reach well past
 
 # Engine Target (default)
 
-## 2. Pick the Profile
+## 2. Pick the Configuration
 
-Forge builds by **profile**; profiles live in `Applications/Forge/Profiles/*.json` and are named
-after their target. The engine profiles are:
+Forge builds by **configuration**; configurations live in
+`Applications/Forge/Configurations/*.json` and are named after their target. The engine
+configurations are:
 
-| Profile          | Build Type | Tests    | Use                                            |
+| Configuration    | Build Type | Tests    | Use                                            |
 |------------------|------------|----------|------------------------------------------------|
 | `editor`         | debug      | enabled  | **default** — the build→test→verify loop       |
 | `editor-release` | Release    | disabled | a **runnable windowed GUI editor**             |
@@ -81,12 +82,12 @@ after their target. The engine profiles are:
 Default to `editor` — it has tests enabled, so `/phoe:test` and `/phoe:verify` work against it.
 The build type does not decide display capability; `editor` can map a real window.
 Use `editor-release` for a release GUI run. `forge list
-profiles` is the live source of truth.
+configurations` is the live source of truth.
 
 ## 3. Configure + Build
 
 For an early check of one ordinary changed TU before a queued build, use the
-[targeted-compilation recipe](../../references/targeted-compilation.md). Its profile provenance
+[targeted-compilation recipe](../../references/targeted-compilation.md). Its configuration provenance
 and exclusive-access gates are required; the result is partial evidence, not a build.
 
 Always run configure then build. `--json` gives a machine-readable result: stdout carries one
@@ -110,7 +111,7 @@ failing node's diagnostic also prints **whole**, never as an excerpt.
 
 - **Output path:** read the built binary's path from the build result's `output_path` field — do
   not hardcode it. Shared engine artifacts land under `Applications/Forge/.forge/<tree>/bin/`, where
-  `<tree>` is a per-profile name derived from the build group, platform, and build type.
+  `<tree>` is a per-configuration name derived from the build group, platform, and build type.
 - **Jobs / memory:** the in-process builder keeps peak compiler output in RAM. On a memory-tight
   host, cap parallelism with `--jobs=N` (~2.5 GB/job); on a workstation the default is fine.
 - **No version probe needed.** Forge tracks staleness — `configure` + `build` is always safe to
@@ -132,21 +133,21 @@ terminal it refuses. On a refusal or a prompt, stop and show the user the listed
 
 # Tool Targets (`crucible`, `forge`, `forge-gui`, `vigil`, `vigil-gui`)
 
-The tool applications are ordinary Forge profiles — build them exactly like the engine. A plain app
-name is its command-line build and a `-gui` name its windowed one:
+The tool applications are ordinary Forge configurations — build them exactly like the engine. A
+plain app name is its command-line build and a `-gui` name its windowed one:
 `vigil` answers the verbs but opens no viewer, so build `vigil-gui` when you need the viewer. The
 same holds for the `-gcc` and `-windows` variants (`vigil-gcc`/`vigil-gui-gcc`,
 `vigil-windows`/`vigil-gui-windows`). Crucible is command line only.
 
-| Target     | Profile    | Binaries produced                    |
-|------------|------------|--------------------------------------|
-| `crucible` | `crucible` | `crucible`, `crucible-server`        |
-| `forge`    | `forge`    | `forge`                              |
-| `forge-gui`| `forge-gui`| `forge-gui`                          |
-| `vigil`    | `vigil`    | `vigil` (no viewer)                  |
-| `vigil-gui`| `vigil-gui`| `vigil` (with the VigilGUI viewer)   |
+| Target      | Configuration | Binaries produced                    |
+|-------------|---------------|--------------------------------------|
+| `crucible`  | `crucible`    | `crucible`, `crucible-server`        |
+| `forge`     | `forge`       | `forge`                              |
+| `forge-gui` | `forge-gui`   | `forge-gui`                          |
+| `vigil`     | `vigil`       | `vigil` (no viewer)                  |
+| `vigil-gui` | `vigil-gui`   | `vigil` (with the VigilGUI viewer)   |
 
-Building the `crucible` profile produces **both** `crucible` and `crucible-server`.
+Building the `crucible` configuration produces **both** `crucible` and `crucible-server`.
 
 ```bash
 FORGE=$(forge_bin) || { python3 Applications/Forge/Scripts/bootstrap.py && FORGE=$(forge_bin); }
@@ -185,7 +186,7 @@ fall back to an older binary.
 
 ## Report
 
-State the result: target/profile built, SUCCESS or FAILED with duration, the `output_path` on
+State the result: target/configuration built, SUCCESS or FAILED with duration, the `output_path` on
 success, and the first failing node's error on failure. Surface a configure-phase failure rather
 than proceeding to build.
 
@@ -199,6 +200,6 @@ than proceeding to build.
   never the cwd, so it builds the checkout its binary lives in: the main checkout's `forge` run
   from a worktree silently builds main. In a worktree, bootstrap and run that worktree's own
   `forge` (a new worktree has none), or pass `--repository-root=<worktree>`, which wins over
-  auto-detection; `"$FORGE" --repository-root=<worktree> list profiles` confirms which tree it sees.
+  auto-detection; `"$FORGE" --repository-root=<worktree> list configurations` confirms which tree it sees.
   Each worktree owns its own `.forge/` and `.bootstrap-out/` dirs — do not symlink or reuse another
   checkout's build tree.

@@ -38,8 +38,8 @@ The host is shared; check load before a cold build and never generate artificial
   (`Applications/Forge/Modules/ForgeCore/Source/Private/CodeGen/ShaderCodeGen.cpp`) emits one
   `slangc` node per source and stage, producing `<basename>.vert.spv`, `.frag.spv` or `.comp.spv`
   in the build tree's `shaders/` directory. Only vertex, fragment and compute stages exist. Build
-  with `forge build <profile>`; do not run `slangc` or `glslc` into the source tree. A new shader
-  or description needs `forge configure <profile>` to be picked up.
+  with `forge build <configuration>`; do not run `slangc` or `glslc` into the source tree. A new shader
+  or description needs `forge configure <configuration>` to be picked up.
 - The C++ side registers the shader through the graph substrate (`DeclareShader` in
   `VulkanBackend`); pipelines are built from the description, so bindings cannot drift from the
   pipeline layout unless the description is wrong.
@@ -64,6 +64,6 @@ instead of runtime branching on uniform state.
 
 ## Report
 
-Lead with the outcome: which shaders and descriptions changed, the profile you built, and whether
+Lead with the outcome: which shaders and descriptions changed, the configuration you built, and whether
 the build, `shader_interface.py` and any device run were clean. Then the root cause with file
 and line, the change, and what remains unverified, such as hardware you could not run on.

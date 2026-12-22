@@ -15,9 +15,9 @@ window chrome and race the swapchain.
 
 A running Editor, and a Simulation hosted inside it, take commands over Dispatch. That needs both:
 
-- a build whose profile lists the `Dispatch` and `EditorDispatch` plugins, such as `editor-dispatch`,
+- a build whose configuration lists the `Dispatch` and `EditorDispatch` plugins, such as `editor-dispatch`,
   `editor-symbiote`, `editor-dojo`, `editor-profiling` or `editor-complete`. The plain `editor` and
-  `editor-release` profiles carry neither, so use the one-shot launch below for them;
+  `editor-release` configurations carry neither, so use the one-shot launch below for them;
 - a launch with `--dispatch-port=<port>`. Without that flag nothing listens. To find an Editor
   already serving, read the port from its command line: `pgrep -af -e '--dispatch-port='`.
 
@@ -44,7 +44,7 @@ Nothing outside the process can send a command to a running standalone Simulatio
 application or Vigil viewer. Capture one, or an Editor without Dispatch, with
 `--aurora.screenshot_and_shutdown`, which captures once and exits. Build the Editor with
 `/phoe:build` and take the binary's path from the build result's `output_path`. The tree under
-`Applications/Forge/.forge/` is named per profile and host, so do not hardcode it:
+`Applications/Forge/.forge/` is named per configuration and host, so do not hardcode it:
 
 ```bash
 "$EDITOR_BIN" --aurora.screenshot_and_shutdown

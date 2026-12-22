@@ -60,8 +60,8 @@ class TranslationUnitTests(unittest.TestCase):
                 "arguments": [shutil.which("clang++"), "-std=c++23", "-MD", "-MF", "unit.d",
                               "-o", "unit.o", "-c", str(source)]}]))
             script = Path(__file__).parents[1] / "scripts/check_translation_unit.py"
-            command = [sys.executable, str(script), "--database", str(database), "--profile", "forge",
-                       "--file", str(source), "--exclusive-profile"]
+            command = [sys.executable, str(script), "--database", str(database), "--configuration", "forge",
+                       "--file", str(source), "--exclusive-configuration"]
             good = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(good.returncode, 0, good.stderr)
             broken = directory / "broken.cpp"
@@ -72,7 +72,7 @@ class TranslationUnitTests(unittest.TestCase):
             self.assertFalse((directory / "unit.o").exists())
             self.assertFalse((directory / "unit.d").exists())
 
-    def test_foreign_generated_profile_and_missing_entry_refuse_before_compilation(self):
+    def test_foreign_generated_configuration_and_missing_entry_refuse_before_compilation(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             source = directory / "unit.cpp"
@@ -81,16 +81,16 @@ class TranslationUnitTests(unittest.TestCase):
                      "arguments": ["clang++", f"-I{directory}/generated-editor", "-c", str(source)]}
             database.write_text(json.dumps([entry]))
             script = Path(__file__).parents[1] / "scripts/check_translation_unit.py"
-            command = [sys.executable, str(script), "--database", str(database), "--profile", "forge",
-                       "--file", str(source), "--exclusive-profile"]
+            command = [sys.executable, str(script), "--database", str(database), "--configuration", "forge",
+                       "--file", str(source), "--exclusive-configuration"]
             foreign = subprocess.run(command, capture_output=True, text=True)
             self.assertNotEqual(foreign.returncode, 0)
-            self.assertIn("foreign profile", foreign.stderr)
+            self.assertIn("foreign configuration", foreign.stderr)
             entry["arguments"] = ["clang++", "-I", str(directory / "generated-editor"), "-c", str(source)]
             database.write_text(json.dumps([entry]))
             paired = subprocess.run(command, capture_output=True, text=True)
             self.assertNotEqual(paired.returncode, 0)
-            self.assertIn("foreign profile", paired.stderr)
+            self.assertIn("foreign configuration", paired.stderr)
             database.write_text("[]")
             missing = subprocess.run(command, capture_output=True, text=True)
             self.assertNotEqual(missing.returncode, 0)

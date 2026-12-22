@@ -82,8 +82,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, required=True)
     parser.add_argument("--file", type=Path, required=True)
-    parser.add_argument("--profile", required=True)
-    parser.add_argument("--exclusive-profile", action="store_true", required=True,
+    parser.add_argument("--configuration", required=True)
+    parser.add_argument("--exclusive-configuration", action="store_true", required=True,
                         help="acknowledge the recipe's provenance and exclusive-access prerequisites")
     parser.add_argument("--check-copy", type=Path)
     parser.add_argument("--show-command", action="store_true")
@@ -97,11 +97,11 @@ def main():
     entry = matches[0]
     directory = Path(entry["directory"]).resolve()
     if directory != options.database.resolve().parent:
-        parser.error("entry directory is foreign to this database; establish profile provenance")
+        parser.error("entry directory is foreign to this database; establish configuration provenance")
     try:
         command = check_command(entry, source, options.check_copy.resolve() if options.check_copy else None)
-        expected_roots = {f"generated-{options.profile}", f"generated-test-{options.profile}",
-                          f"generated-trials-{options.profile}"}
+        expected_roots = {f"generated-{options.configuration}", f"generated-test-{options.configuration}",
+                          f"generated-trials-{options.configuration}"}
         for index, argument in enumerate(command):
             if argument.startswith("-I"):
                 operand = command[index + 1] if argument == "-I" else argument[2:]
@@ -109,10 +109,10 @@ def main():
                 if include.is_relative_to(directory):
                     for part in include.relative_to(directory).parts:
                         if part.startswith("generated-") and part not in expected_roots:
-                            raise ValueError(f"foreign profile generated root: {part}; configure the intended profile")
+                            raise ValueError(f"foreign configuration generated root: {part}; configure the intended configuration")
     except (ValueError, OSError) as error:
         parser.error(str(error))
-    print(f"Syntax/type check only: {source}; profile={options.profile}; database={options.database.resolve()}", flush=True)
+    print(f"Syntax/type check only: {source}; configuration={options.configuration}; database={options.database.resolve()}", flush=True)
     if options.show_command:
         print(shlex.join(command), flush=True)
     return subprocess.run(command, cwd=entry["directory"], check=False).returncode

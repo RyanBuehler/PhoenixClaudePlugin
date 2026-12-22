@@ -25,8 +25,8 @@ a timing run, never generate artificial load, and report the load you measured u
 
 ## Measure
 
-1. **Baseline** on an optimized profile. `editor-headless` is the benchmark lane
-   (`.github/workflows/benchmark.yml`); the debug `editor` profile is wrong for timing.
+1. **Baseline** on an optimized configuration. `editor-headless` is the benchmark lane
+   (`.github/workflows/benchmark.yml`); the debug `editor` configuration is wrong for timing.
 2. **Profile** to find where time goes, then change one thing.
 3. **Compare** in the same session and machine state, repeating enough runs to see the variance.
 
@@ -60,11 +60,11 @@ holding both it can satisfy `--require-executed-cases` while every unit case ski
   `ScopedTrace` scopes are gated by category. §6.4 is the profiling loop: drive an Editor that
   links VigilAgent (`editor`, `editor-headless`, `editor-profiling` on Linux;
   `editor-profiling-windows` on Windows) through the `vigil.*` bindings, then read the recording
-  with `vigil query`, `vigil check` and `vigil compare`. Release profiles never link the agent.
+  with `vigil query`, `vigil check` and `vigil compare`. Release configurations never link the agent.
 - Sampling profilers (`perf`, VTune) are not part of the pinned toolchain; use them if present and
   say so. `valgrind --tool=cachegrind` and Massif answer cache and peak-heap questions.
 - `Tools/build_benchmark.py` compares build outputs A/B; `Tools/pgo_profile.py` drives PGO with
-  the `benchmark-release-pgo-gen` and `benchmark-release-pgo` profiles.
+  the `benchmark-release-pgo-gen` and `benchmark-release-pgo` configurations.
 
 ## Optimizing in Phoenix
 
@@ -79,6 +79,6 @@ holding both it can satisfy `--require-executed-cases` while every unit case ski
 
 ## Report
 
-Lead with the numbers: baseline and result (mean and spread), profile, command, and machine load.
+Lead with the numbers: baseline and result (mean and spread), configuration, command, and machine load.
 Then the bottleneck with file and line and why it was slow, the change, the correctness trials you
 ran, and what you did not measure.
