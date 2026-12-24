@@ -9,11 +9,12 @@ Edit the PhoenixClaudePlugin (the "phoe" plugin for Claude Code).
 
 ## Arguments
 
-- **`<path>`** — *(optional)* path to the plugin source repository (default: `~/phoenixclaudeplugin`)
+- **`<path>`** — *(optional)* path to the plugin source repository (default: see step 1)
 
 ## 1. Locate the Plugin Repo
 
-If a path argument was provided, use it. Otherwise, ask the user. The default location is `~/phoenixclaudeplugin`.
+If a path argument was provided, use it. Otherwise use whichever of `~/Agents/PhoenixClaudePlugin`
+and `~/phoenixclaudeplugin` exists; if neither or both do, ask the user.
 
 Verify the path exists and contains `.claude-plugin/plugin.json` with `"name": "phoe"`.
 

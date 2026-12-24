@@ -91,11 +91,11 @@ full-context request.
 the failing phase's output inline. A failing node's diagnostic prints **whole** in every mode, with
 the format/lint/audit diffs, and `--summary` cuts a green run to one tally line per phase.
 
-**New files no longer need staging.** `forge` scopes both format-check and lint to the branch
+**New files need no staging.** `forge` scopes both format-check and lint to the branch
 surface (`--files=branch`), and that selection deliberately folds in untracked, non-ignored files
 on top of the diff — see the comment in `Tools/git_utils.py:get_branch_files`. A brand-new
-`.cpp`/`.cppm` is therefore in scope before you `git add` it. Staging is still harmless, and
-remains the only way to use the opt-in `--staged` scope.
+`.cpp`/`.cppm` is therefore in scope before you `git add` it. Stage files only to use the opt-in
+`--staged` scope.
 
 **An empty selection is not a pass.** If the gate reports zero files while you changed C++, that is
 a failed run, not a clean one — find out why before believing it.
@@ -187,7 +187,6 @@ Two aborts that are the environment, not the change:
 | configure / build   | `"$FORGE" build editor` (`/phoe:build`)   |
 | format-check        | `/phoe:format`, then re-check |
 | lint                | `"$FORGE" lint --build-dir=<configured-editor-tree>` (`/phoe:lint`) |
-| forbidden-token audit | fix the flagged path/token; see `Docs/ContinuousIntegration.md` |
 | toolchain audit     | usually the host outran a pinned SDK version (see §2b); genuinely yours if you edited `Tools/toolchain.lock.json` or a manifest `dependencies` block |
 | trial-friend / IO-seam / heap-seam audit | `python3 Tools/audit.py --check=<name>` for its full output (`--list` names the checks) |
 | test                | `"$FORGE" test editor --output-on-failure` (`/phoe:test`) |

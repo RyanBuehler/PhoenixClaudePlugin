@@ -10,8 +10,9 @@ JSON is the spec. Every question it leaves open is asked in one round before any
 (Step 3a); after that round nothing waits on the user.
 
 **You are the orchestrator.** You plan, dispatch, commit, integrate and report; subagents do the
-implementing, fixing and reviewing. Keep up to 4 subagents busy at all times: whenever a slot
-frees and any layer, review, fix pass or triage pass is ready, dispatch it at once. Only one
+implementing, fixing and reviewing. Run up to 4 subagents at once: when a slot frees
+and a layer, review, fix pass or triage pass is ready, dispatch it, and leave the slot empty when
+nothing is ready. Only one
 agent builds or verifies at a time (see Concurrency cap), so everything else is authoring and
 review, which never wait on a build.
 

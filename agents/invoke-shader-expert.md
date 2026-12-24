@@ -27,8 +27,8 @@ The host is shared; check load before a cold build and never generate artificial
   and shared includes (`GBufferChannels.slang` and others) in `Engine/Core/Public/Rendering`. Match a sibling's structure: entry points named
   in the description (`VertexMain`, `FragmentMain`, `ComputeMain`), fullscreen passes as a
   vertex-id triangle with no vertex buffer, and a short purpose comment.
-- **Interfaces are declared once**, in `Engine/Content/ShaderDescriptions/<Name>.shader.json`
-  (`Docs/ShaderDescription_DD.md`): vertex layout by name, bindings (name, set, slot, type),
+- **Interfaces are declared once**, in the Runic file `ShaderDescriptions/<Name>.shader` of the
+  owning module (`Docs/ShaderDescription_DD.md`): vertex layout by name, bindings (name, set, slot, type),
   outputs, entry points with stages, and the push-constant block in byte order. Forge generates
   `ShaderInterface.generated.slang`, which the body `#include`s and uses through
   `SlangBinding_<Name>`, `VertexInput` and `FragmentOutput`. `Tools/Audit/shader_interface.py`

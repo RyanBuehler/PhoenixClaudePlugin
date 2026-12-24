@@ -84,7 +84,7 @@ own file narrows nothing about a general audit; it only means the checks are add
 ```
 /phoe:audit --checks=naming --rotation=40         # one theme, forty coldest files
 /phoe:audit --checks=reference-member Engine      # one check, engine-wide
-/phoe:audit Engine/Modules/Ledger                 # general: every check
+/phoe:audit Engine/Modules/Core/Ledger            # general: every check
 ```
 
 ## File scope — what counts as C++ source

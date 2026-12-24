@@ -41,7 +41,7 @@ Activate when the user says any of:
 
 A file is in scope if ANY of these match:
 1. **Path** matches `Engine/Modules/Rendering/Mosaic/**`, `Engine/Modules/Rendering/Montage/**`,
-   `Applications/Editor/**`, `Applications/*/Source/**/UI*`, or `Engine/Modules/Ledger/**`
+   `Applications/Editor/**`, `Applications/*/Source/**/UI*`, or `Engine/Modules/Core/Ledger/**`
 2. **Includes** reference `Tessera.h`, `Canvas.h`, `Panel.h`, `Emblema.h`,
    `Ledger.h`, `IEntry.h`, `IAccountState.h`, or anything from `Mosaic/`/`Montage/`
 3. **Type definitions** inherit from `Tessera`/`Canvas`/`Panel`/`Emblema`/`ITessera`,
@@ -54,10 +54,10 @@ A file is in scope if ANY of these match:
 Before applying checks, read these files fresh (do not cache across invocations):
 - `Engine/Modules/Rendering/Mosaic/Source/Public/Tessera.h` — widget base class contract
 - `Engine/Modules/Rendering/Mosaic/Source/Public/Style/Theme.h` — current Theme fields
-- `Engine/Modules/Ledger/Source/Public/Ledger.h` — Ledger API
-- `Engine/Modules/Ledger/Source/Public/IEntry.h` — Entry interface
-- `Engine/Modules/Ledger/Source/Public/EntryCategory.h` — category definitions
-- `Engine/Modules/Ledger/Source/Public/IAccountState.h` — Account state interface
+- `Engine/Modules/Core/Ledger/Source/Public/Ledger.h` — Ledger API
+- `Engine/Modules/Core/Ledger/Source/Public/IEntry.h` — Entry interface
+- `Engine/Modules/Core/Ledger/Source/Public/EntryCategory.h` — category definitions
+- `Engine/Modules/Core/Ledger/Source/Public/IAccountState.h` — Account state interface
 - `${CLAUDE_PLUGIN_ROOT}/references/core-rules.md` §Codebase rules
 
 ### 4. Apply checks

@@ -58,10 +58,10 @@ modification time, or a source is added or removed. The inputs reach well past
   ForgeCore's own sources;
 - every other module in `CLOSURE_MODULES` in `bootstrap.py`: `Core` (`Engine/Core/Public`, including
   `Public/Interface`, and `Engine/Core/Private`), `Engine`, `Arbiter`, `Json`, `ActionRegistry`, `PhoenixPy` (the
-  script cook), `ShaderCatalog`, `ShaderResolution`, `Process`;
+  script cook), `ShaderCatalog`, `ShaderResolution`, `Process`,
+  `Launch`, `PackageDefinitions`;
 - the `<Name>Manifest.json` and `Applications/Forge/Recipes/<Name>.recipe.json` of every module
   above, and a new recipe file;
-- `Tools/generate_bindings.py`, `Tools/cpp_text.py` and `Tools/git_utils.py`;
 - any of the above rewritten by `forge format`, or restamped by a checkout or rebase.
 
 ---

@@ -98,7 +98,7 @@ below are under `${CLAUDE_PLUGIN_ROOT}`; `Docs/` paths are in the Phoenix reposi
 ## Build, verify, push
 
 - Build, test, lint and format only through Forge (`/phoe:build`, `/phoe:test`, `/phoe:lint`,
-  `/phoe:format`) — the repository's forbidden-token audit fails any external generator.
+  `/phoe:format`) — Forge is the project's only builder and test runner.
 - Do not build or test after every change. `/phoe:verify` is required before a PR opens; one
   verify may cover several commits, such as a stack's layers. This overrides TDD and
   verification-before-completion guidance from other skills. A fix for a failing CI run skips

@@ -25,11 +25,8 @@ host is shared; check load before a cold build and never generate artificial loa
 
 ## Rules
 
-- **Forbidden tokens.** The generator and test runner Forge replaced were deleted, and
-  `Tools/Audit/forbidden_build_tools.py` (run by `forge verify`; advisory in CI) reds any path or content
-  matching `Tools/Audit/ForbiddenBuildToolPatterns.txt`, case-insensitively. Check your own text — code,
-  comments, commit messages, replies — before proposing a change. Exceptions go in
-  `Tools/Audit/Allowlists/ForbiddenBuildTools.txt`; prefer rewording.
+- **Forge is the only builder and test runner.** The generator and test runner it replaced were
+  deleted; do not propose or reintroduce an external one.
 - **No third-party libraries.** OS dependencies (X11/Wayland, ALSA, Vulkan) are the only exception.
   A package manager, submodule or new vendored library is wrong before its details matter.
 - **Build configuration flows through `Build::` constants** from one resolver, never `-D` macros.

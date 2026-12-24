@@ -36,7 +36,7 @@ The host is shared; check load before a cold build and never generate artificial
   identifiers. Where behavior must differ, branch with `if constexpr` on a Forge-resolved `Build::`
   constant or move the difference behind the liaison interface.
 - File access in shared code goes through `IO::File`, `IO::Directory` and `IO::Path`, never
-  `std::filesystem` or raw handles (`Docs/IOSeam.md`, `Docs/PlatformFileAccess_DD.md`).
+  `std::filesystem` or raw handles (`Docs/IOBoundary.md`, `Docs/PlatformFileAccess_DD.md`).
   `Docs/AndroidPlatform_DD.md` covers the Android liaison.
 - Threads are spawned through the Arbiter subsystem, not `pthread_create` or `CreateThread`.
 - Toolchain flags, system libraries, `UNICODE` and the like belong to Forge's `FlagEmitter`, never a

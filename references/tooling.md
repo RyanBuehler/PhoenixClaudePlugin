@@ -9,7 +9,7 @@ For code style and design rules, see `Docs/StyleGuide.md`.
 |-------------|------|---------|
 | `format.py` | `Tools/format.py` | clang-format wrapper (version pinned in `Tools/toolchain.lock.json`) |
 | `tidy.py` | `Tools/tidy.py` | clang-tidy wrapper (same pin) |
-| `clang_utils.py` | `Tools/clang_utils.py` | Shared utilities |
+| `git_utils.py` | `Tools/git_utils.py` | Shared utilities |
 | `.clang-format` | Root | Formatting rules |
 | `.clang-tidy` | Root | Static analysis rules |
 | `.editorconfig` | Root | Cross-editor settings |
@@ -171,20 +171,20 @@ indent_size = 2
 
 ## Tool Architecture
 
-### `clang_utils.py` - Shared Utilities
+### `git_utils.py` - Shared Utilities
 
 ```python
 # File selection functions
 get_staged_files()   # git diff --name-only --cached
-get_branch_files()   # git diff --name-only $(git merge-base HEAD main)
+get_branch_files()   # changed since the fork point from main, plus untracked files
 get_all_files()      # git ls-files
 
 # Filtering functions
-filter_cpp(files)    # .c, .cc, .cpp, .cxx, .h, .hpp, .hxx
-filter_tidy(files)   # .c, .cc, .cpp, .cxx (sources only, no headers)
+filter_cpp(files)    # .c, .cc, .cpp, .cxx, .cppm, .h, .hpp, .hxx, .inl
+filter_tidy(files)   # .c, .cc, .cpp, .cxx, .cppm (no headers)
 
 # Tool management
-ensure_tool(exe, package)  # Auto-install via pip if missing
+ensure_tool(exe, package)  # find the tool; explain how to install it if missing
 ```
 
 ### `format.py` - clang-format Wrapper

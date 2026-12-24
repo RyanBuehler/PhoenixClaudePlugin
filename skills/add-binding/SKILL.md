@@ -49,11 +49,12 @@ in a runtime module a cooked game links.
   true only when the function is shown to touch nothing the cycle walks. No agent or tool work runs
   inline on the cycle thread.
 
-## 4. Register and generate
+## 4. Register
 
 - The module registers its table through `RegisterBindingTable` from its own entry point.
   Modules own their declarations; no consumer lists modules by hand.
-- Run `python3 Tools/generate_bindings.py --write`. No `Registrar.Bind` line is written by hand.
+- Python binders come from the declaration in C++: no `Registrar.Bind` line is written by hand, and
+  nothing is generated.
 - A module declaring its first table has more to do; the DD's Status section lists it.
 
 ## 5. Wire the control
