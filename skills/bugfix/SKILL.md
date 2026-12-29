@@ -100,8 +100,7 @@ First confirm new names and the naming gate's `SIGNOFF` names in one round
 
 1. Re-run the reproduction steps: the bug no longer manifests.
 2. Run the bug's verification commands.
-3. Run `/phoe:verify` for the configurations its §2a requires, and name them in the report; a run that
-   aborts at the toolchain audit has tested nothing (§2b).
+3. Run `/phoe:verify` for the configurations its §2a names, and name them in the report.
 
 Fix and re-run until everything passes.
 

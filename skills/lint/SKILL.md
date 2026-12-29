@@ -48,7 +48,7 @@ configuration compiles, such as another platform's source or a fixture, is named
 not fail. A whole-tree lint neither reports these files nor fails on them.
 
 `--no-fail-on-uncompiled` prints the same report without failing, for linting one configuration
-of several over the same change. `forge verify` and CI pass it, because one configuration cannot
+of several over the same change. CI passes it, because one configuration cannot
 compile a cross-configuration change.
 
 CI lint is a read-only gate on a pull request's changed files: every lane that builds lints them

@@ -58,8 +58,8 @@ that needs a build; list those under Verification in your report.">
 7. Run the Verification Commands and fix failures.
 8. Self-review against each acceptance criterion.
 9. Run the quick audits, which need no build (DEFER included), and fix what they report:
-   `python3 Tools/format.py --files=branch`, `python3 Tools/audit.py --group=code` and
-   `python3 Tools/audit.py --group=style`, from the worktree root.
+   `python3 Tools/format.py --files=branch` and `python3 Tools/Audit/naming.py`, from the worktree
+   root. CI runs the other audits.
    Commit with a message referencing the label (one commit per challenge, in ID order).
 10. Report.
 

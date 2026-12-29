@@ -99,9 +99,9 @@ below are under `${CLAUDE_PLUGIN_ROOT}`; `Docs/` paths are in the Phoenix reposi
 
 - Build, test, lint and format only through Forge (`/phoe:build`, `/phoe:test`, `/phoe:lint`,
   `/phoe:format`) — Forge is the project's only builder and test runner.
-- Do not build or test after every change. `/phoe:verify` is required before a PR opens; one
-  verify may cover several commits, such as a stack's layers. This overrides TDD and
-  verification-before-completion guidance from other skills. A fix for a failing CI run skips
+- Do not build or test after every change. `/phoe:verify` (incremental build, the PR's own trials)
+  runs once before a PR or stack opens; CI runs the rest, so never run `forge verify` unasked. This
+  overrides TDD and verification guidance from other skills. A fix for a failing CI run skips
   verify — the push re-runs CI.
 - Name the configurations you verified whenever you report verification.
 - Treat `forge clean` and `forge build --clean` as destructive. If Forge refuses or asks, stop and

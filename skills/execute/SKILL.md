@@ -339,9 +339,8 @@ Then integrate main, so one verify covers the renames and the integration:
    ```
 2. On conflict, `rebase --abort` and block that layer and every layer above it with "Rebase conflict
    with origin/main on files: <list>". Keep the branches.
-3. Run `/phoe:verify` in the verification point's worktree for the configurations `/phoe:verify` §2a
-   requires across every covered layer (one run covers one configuration; never CI's lane set).
-   Record the configurations verified.
+3. Run `/phoe:verify` in the verification point's worktree for the configurations its §2a names
+   across every covered layer, with the trials those layers add or change. Record both.
 4. Run every covered layer's Verification Commands.
 5. On failure, attribute it: the layer whose own range (`git diff --name-only <parent-sha>
    <layer-tip>`) touched the failing file; when none or several match, verify the midpoint layer. A

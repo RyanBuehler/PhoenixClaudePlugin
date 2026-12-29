@@ -81,7 +81,7 @@ These set `disable-model-invocation: true`, so they cost no context until you ty
 | `/phoe:bugfix` | Pick up a Crucible Bug and fix it end-to-end with verification |
 | `/phoe:build` | Build the engine or a tool executable through Forge |
 | `/phoe:test` | Run the trial suite through Forge |
-| `/phoe:verify` | Full CI-mirror: audits, build, format, lint, test |
+| `/phoe:verify` | Local check before a PR: naming, format, incremental build, the PR's own trials |
 | `/phoe:format` | Format changed C++ files and verify |
 | `/phoe:lint` | Run clang-tidy on changed files |
 | `/phoe:screenshot` | Capture a screenshot from the engine |

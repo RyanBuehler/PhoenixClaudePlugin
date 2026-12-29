@@ -72,7 +72,7 @@ the full procedures.
 - **Build lock.** `BuildTreeLock` waits 600s and treats a holder as stale only after 7200s, with no
   PID recorded. Confirm no live build owns the tree before removing the lock file.
 - **Forge goldens.** Manifest or dependency changes invalidate fixtures under
-  `Applications/Forge/Trials/*/Fixtures/`; only `forge verify forge` checks them, and
+  `Applications/Forge/Trials/*/Fixtures/`; only the `forge` configuration's trials check them, and
   `forge regenerate-fixtures` rewrites them.
 - **A lint timeout with no diagnostic** is host starvation, not a finding.
 - **Link errors**, most frequent first: a missing `requires_module` edge, a header definition

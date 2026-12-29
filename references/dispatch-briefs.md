@@ -84,7 +84,8 @@ affected/context distinction through:
 whether a build has run on this branch; the configuration the shared tree is configured for (editor and
 forge share one tree, and a tree warm for the other fails at link like a real defect); and which
 configurations were verified, or that verify runs after review, so its absence is not a finding.
-A configuration the change edits must be in the verified set (`/phoe:verify` §2a).
+A configuration the change edits must be in the verified set (`/phoe:verify` §2a). Say that lint, the
+other audits and unchanged trials run in the PR's CI, so their absence is not a finding either.
 
 **Resolve every design-doc reference** the contract or code cites (`Docs/Cortex_DD.md §4.6`): confirm
 the file and section exist in this worktree, and say so in the brief when one is absent, so no
@@ -191,8 +192,8 @@ preamble has them read the file.
 > review output, and the next agent acts on them. Never carry a path over from a stat summary, a
 > contract's file list or memory.
 >
-> **Lint runs in verify** (`forge lint`: clang-tidy over the changed surface, the module-import graph
-> included), before or after review as the brief states. Do not re-adjudicate include/import hygiene
+> **Lint runs in the PR's CI** (`forge lint`: clang-tidy over the changed surface, the module-import
+> graph included), after review. Do not re-adjudicate include/import hygiene
 > or punt to `invoke-lint-agent` without a concrete contradiction in the diff. Caveats: a header
 > reached only transitively is reported `uncovered` while the summary still says "N files clean", so
 > header-only code may have had no analysis; and the compile database is configuration-scoped, so a
@@ -266,11 +267,11 @@ Both kinds of session wait through `scripts/forge_wait.py`:
 
 Paste this into any subagent brief whose agent builds:
 
-> Run every long Forge command — `bootstrap.py`, `forge build`, `forge verify` — through the
+> Run every long Forge command — `bootstrap.py`, `forge build` — through the
 > plugin's wait script, as a **foreground** Bash call with `timeout: 180000`:
 >
 > ```bash
-> python3 ${CLAUDE_PLUGIN_ROOT}/scripts/forge_wait.py start --log <worktree>/.forge-wait/verify.log -- Applications/Forge/.bootstrap-out/forge verify editor --summary
+> python3 ${CLAUDE_PLUGIN_ROOT}/scripts/forge_wait.py start --log <worktree>/.forge-wait/build.log -- Applications/Forge/.bootstrap-out/forge build editor --summary
 > ```
 >
 > (`${CLAUDE_PLUGIN_ROOT}` is substituted only in skill text; if your shell sees it empty, find the
