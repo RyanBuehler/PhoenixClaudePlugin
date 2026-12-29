@@ -5,7 +5,7 @@ description: Capture a picture from the Phoenix engine, from a running Editor ov
 
 Capture a picture from the engine using whichever method is available.
 
-Capture through the engine's own `aurora.screenshot` path, not an external screenshot app
+Capture through the engine's own `shell.screenshot`, not an external screenshot app
 (`gnome-screenshot`, `scrot`, `import`, `grim`, `spectacle`, `flameshot`) — external apps capture
 window chrome and race the swapchain.
 
@@ -21,22 +21,28 @@ A running Editor, and a Simulation hosted inside it, take commands over Dispatch
 - a launch with `--dispatch-port=<port>`. Without that flag nothing listens. To find an Editor
   already serving, read the port from its command line: `pgrep -af -e '--dispatch-port='`.
 
-If the session has the Editor registered as an MCP server, call its `screenshot.capture` tool, or
-`dispatch.run` with the source below. Otherwise, from the repository root, with `9101` as the port:
+If the session has the Editor registered as an MCP server, call `dispatch.run` with
+`import shell` and `result = shell.screenshot(capture=True)`: the answer carries the file's path and the
+picture itself. Otherwise, from the repository root, with `9101` as the port:
 
 ```bash
 PYTHONPATH=Tools/Temporary python3 -c '
 from dispatch_client import DispatchClient
 editor = DispatchClient.for_port(9101)
 editor.initialize()
-source = "import shell\nresult = shell.screenshot(panel_name=\"\")\n"
+source = "import shell\nresult = shell.screenshot()\n"
 print(editor.call_and_wait("dispatch.run", {"source": source})["result"])'
 ```
 
-It prints an object holding the PNG's `path` once the file is written, so there is nothing to poll.
-`panel_name` crops to one panel. `window` is `cortex`, the window the Editor opens in (the default),
-`tool`, or `simulation`, the Simulation Window of a hosted Application; the last two are refused
-while they are not open. A refusal raises with its code and reason.
+It prints an object holding the PNG's `path` once the file is written, so there is nothing to poll. Every
+argument is optional: `window` is `cortex`, the window the Editor opens in, `tool`, or `simulation`, the
+Simulation Window of a hosted Application; `panel_name` crops the Cortex window to one panel;
+`output_directory` replaces `Screenshots/`; `frames` and `countdown` take several pictures or a later
+first one; `capture` also returns the picture to an agent. A refusal raises with its code and reason, and
+leaves no file.
+
+Pictures go to `Screenshots/` in the directory the Editor started from, which Git ignores. Nothing
+deletes them: they go with the worktree.
 
 ### Nothing running, or a standalone program: a one-shot launch
 
@@ -50,9 +56,8 @@ application or Vigil viewer. Capture one, or an Editor without Dispatch, with
 "$EDITOR_BIN" --aurora.screenshot_and_shutdown
 ```
 
-The capture lands in `Screenshots/` as `capture-YYYYMMDD-HHMMSS-NNN.png`, and its full path in
-`Screenshots/.last-capture`; read that file rather than guessing a timestamp (poll every 500 ms, for
-at most 30 s).
+The capture lands in `Screenshots/` as `capture-YYYYMMDD-HHMMSS-NNN.png` before the program exits; take the
+newest file there.
 
 To keep an Editor running for further captures, launch an `editor-dispatch` build with
 `--dispatch-port=<port>` instead and capture over Dispatch as above.
