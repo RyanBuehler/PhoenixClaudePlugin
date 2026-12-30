@@ -85,7 +85,8 @@ whether a build has run on this branch; the configuration the shared tree is con
 forge share one tree, and a tree warm for the other fails at link like a real defect); and which
 configurations were verified, or that verify runs after review, so its absence is not a finding.
 A configuration the change edits must be in the verified set (`/phoe:verify` §2a). Say that lint, the
-other audits and unchanged trials run in the PR's CI, so their absence is not a finding either.
+other audits and unchanged trials run in the PR's CI or `Nightly`, so their absence is not a finding
+either.
 
 **Resolve every design-doc reference** the contract or code cites (`Docs/Cortex_DD.md §4.6`): confirm
 the file and section exist in this worktree, and say so in the brief when one is absent, so no

@@ -99,11 +99,11 @@ below are under `${CLAUDE_PLUGIN_ROOT}`; `Docs/` paths are in the Phoenix reposi
 
 - Build, test, lint and format only through Forge (`/phoe:build`, `/phoe:test`, `/phoe:lint`,
   `/phoe:format`) — Forge is the project's only builder and test runner.
-- Do not build or test after every change. `/phoe:verify` (incremental build, the PR's own trials)
-  runs once before a PR or stack opens; CI runs the rest, so never run `forge verify` unasked. This
-  overrides TDD and verification guidance from other skills. A fix for a failing CI run skips
-  verify — the push re-runs CI.
-- Name the configurations you verified whenever you report verification.
+- Do not build or test after each change. `/phoe:verify` (incremental build, the PR's own trials)
+  runs once before a PR or stack opens; CI runs the edited modules' trials (§2c); never run
+  `forge verify` unasked. This overrides other skills' TDD and verification guidance. A fix for a
+  failing CI run skips verify — the push re-runs CI.
+- Name the configurations you verified in any verification report.
 - Treat `forge clean` and `forge build --clean` as destructive. If Forge refuses or asks, stop and
   ask the user, and never add `--force` yourself: it permanently deletes files Forge did not
   produce, such as saved Editor projects.

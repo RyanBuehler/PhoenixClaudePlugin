@@ -156,6 +156,8 @@ echo "Opened PR #${PR_URL##*/}: ${PR_URL}"
   that carries an unmerged branch would show the whole stack to the reviewer. Lifecycle follows
   [parallel integration](parallel-integration.md). Before opening, confirm the shortstat counts
   only this branch's work.
+- Add a line reading `Trials: full` to the body when the change reaches past the modules it edits;
+  CI otherwise runs only those modules' trials ([verify](../skills/verify/SKILL.md) §2c).
 - The trailers are mandatory. Drop `Saga:` for an orphan or a bug. A PR carrying several items lists
   them all (`Crucible: #<id-1> <label-1>, #<id-2> <label-2>`) and records the link on each.
 - Trust output, not exit codes. `gh pr create` can fail with HTTP 503 after creating the PR, so grep

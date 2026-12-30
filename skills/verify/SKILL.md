@@ -1,6 +1,6 @@
 ---
 name: verify
-description: The local check before a PR opens — naming, format, an incremental build and the trials the PR adds or changes, through Forge. CI runs the rest.
+description: The local check before a PR opens — naming, format, an incremental build and the trials the PR adds or changes, through Forge. CI runs the edited modules' other trials, and Nightly every trial.
 ---
 
 Check what this machine can check quickly, then let CI do the rest. Run this before a PR opens; one
@@ -10,7 +10,7 @@ run may cover several commits, such as a stack's layers.
 |---|---|
 | `Tools/Audit/naming.py`, format | every other audit |
 | an incremental build of the configuration that compiles the change (§2a) | the other configurations |
-| the trial files the PR adds or changes | every other trial, and lint |
+| the trial files the PR adds or changes | the edited modules' other trials, and lint; only `Nightly` runs every module's (§2c) |
 | the Python tool suite, only when `Tools/` changed | the tool suite otherwise |
 
 **Do not run `forge verify` or a whole `forge test <configuration>` here**: a local run only repeats
@@ -141,7 +141,27 @@ not compile the change, and both only when the PR changes code on each side:
 
 On failure, fix it and re-run the step that failed, then the steps after it.
 
+### 2c. `Trials: full` — when the change reaches past its modules
+
+`Test: Editor` compiles and runs only the trials of the modules the PR edits. A PR that breaks another
+module's trials, even one that stops them compiling, merges green, and the break first shows in
+`Nightly`. Before opening the PR, look for trials outside the edited modules that use what it changed:
+
+```bash
+git grep -lw '<changed name>' -- '*/Trials/*'
+```
+
+- **Put a line reading `Trials: full` in the PR body** when the PR removes, renames or changes the
+  signature or behavior of a public declaration, and this lists a module the PR does not edit. Do the
+  same when many modules depend on the behavior and no single name covers it.
+- Leave it out otherwise: it costs a full Editor build on a shared runner.
+- The line takes effect at the next push. For a commit already pushed, run
+  `gh workflow run Test-Editor.yml --ref <branch>`.
+- CI already runs every trial when a changed file belongs to no module, such as one under
+  `Engine/Content/`.
+
 ## 3. Report
 
 Say whether each step passed, with the inline output of any that failed, and name the configurations
-built and the trials run. If all passed, the work is cleared for a PR; its CI is the full check.
+built and the trials run. If all passed, the work is cleared for a PR. Say whether its body
+carries `Trials: full` (§2c).
