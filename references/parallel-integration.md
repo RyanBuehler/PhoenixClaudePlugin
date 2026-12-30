@@ -37,10 +37,11 @@ rewrites; never hide a force push inside an extension command
    against main once the parent lands.
 4. A parent change can invalidate the child and its trials. Coordinate every affected worktree's
    owner first. Carry the change up without rewriting: rebase a child only while it is unpushed;
-   once pushed, merge the parent branch into it and push. `gh stack rebase`, `push` or `sync` only
-   when rewrites are authorized, every affected worktree is quiescent, and the installed help
-   matches the documented operation. Never force-push a child as a repair. Re-verify every changed
-   layer. After a rename in a lower layer, search every layer above for the old name
+   once pushed, merge the parent branch into it only when it conflicts or uses what changed
+   (`/phoe:pr-fixup` §1), and push that together with any fixes of its own.
+   `gh stack rebase`, `push` or `sync` only when rewrites are authorized, every affected worktree is
+   quiescent, and the installed help matches the documented operation. Never force-push a child as a
+   repair. Re-verify every changed layer. After a rename in a lower layer, search every layer above for the old name
    (`git -C <child-worktree> grep -n <OldName>`): files the child added merge cleanly while still
    using it, so only a build would notice.
 5. Merging is the owner's. Immediately before presenting a layer as ready, inspect it and its

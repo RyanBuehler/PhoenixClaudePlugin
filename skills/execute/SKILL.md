@@ -66,7 +66,9 @@ cold, and all builds share a box that is also a CI runner.
 
 **Carrying a lower-layer fix up.** Bottom-to-top, from each child's worktree. Unpushed: `git -C
 <child-worktree> rebase --onto challenge/<parent-branch-label> <old-parent-tip>`. Pushed: never
-rebase; `git -C <child-worktree> merge challenge/<parent-branch-label>`, then push.
+rebase, and merge only into a child that conflicts or uses what the fix changed (`/phoe:pr-fixup`
+§1): `git -C <child-worktree> merge challenge/<parent-branch-label>`, then push once, together with
+any fixes of the child's own.
 
 ## Concurrency cap
 

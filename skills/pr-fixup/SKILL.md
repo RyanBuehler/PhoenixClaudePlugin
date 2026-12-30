@@ -1,11 +1,11 @@
 ---
 name: pr-fixup
-description: Use when fixing an open PR — review feedback, merge conflicts or CI failures. Merges main, addresses comments, pushes, resolves threads, then builds locally while CI runs. Auto-activates on phrases like "address PR feedback", "fix the review comments", "handle PR review", "respond to reviewers".
+description: Use when fixing an open PR — review feedback, merge conflicts or CI failures. Merges the base only when the PR needs it, addresses comments, pushes, resolves threads, then builds locally while CI runs. Auto-activates on phrases like "address PR feedback", "fix the review comments", "handle PR review", "respond to reviewers".
 ---
 
 # PR Fixup
 
-A PR has new review comments, may have drifted from main, and needs another revision. The order is
+A PR has new review comments, a conflict or a CI failure, and needs another revision. The order is
 fix, commit, push, resolve threads, then build while CI runs. A PR with only a merge conflict or a
 CI failure runs steps 1, 4 and 5 (read a CI failure with `gh run view <run-id> --log-failed`), and
 skips step 7: the push re-runs CI, so a local build or full re-verify only doubles the runners' work.
@@ -13,19 +13,31 @@ skips step 7: the push re-runs CI, so a local build or full re-verify only doubl
 Work in the PR branch's worktree. If it was removed after publishing, add a fresh one on the
 existing branch: `git worktree add .claude/worktrees/<type>-<label> <type>/<label>`.
 
-## 1. Sync with main
+## 1. Fetch, and merge the base only when needed
 
 ```bash
-git fetch origin main
-git merge origin/main
+git fetch origin main <base-branch>     # the base is main, or the parent branch for a stacked PR
+gh pr view <N> --json mergeable         # UNKNOWN: GitHub is still computing, so ask again
 ```
 
-A stacked PR (its base is another PR's branch) merges `origin/<base-branch>` instead. Never rebase
-or force-push: published history is not rewritten here; if a rebase seems required, ask the user.
+Merge `origin/<base-branch>` into a pushed PR branch only when one of these holds:
 
-Resolve conflicts before anything else, investigating each rather than taking a side. Where a
-conflict touches code a comment also cites, resolve the conflict first so the fix applies to the
-merged state.
+1. **The PR conflicts**: `mergeable` is `CONFLICTING`. It gets no CI run until that is resolved.
+2. **The PR needs a specific change on the base**: a fix for the CI failure you are working on
+   (re-running a job replays the old merge commit, so it does not pick the fix up), or code the PR's
+   own work must build on. In a stack, that includes a parent change that alters something the child
+   uses.
+
+Being behind the base is not a reason: CI already tests GitHub's merge of the PR into its base as of
+the push, and every push restarts all of the PR's CI. When a merge is needed, push it together with
+any fixes (step 5), so CI restarts once.
+
+Never rebase or force-push: published history is not rewritten here; if a rebase seems required, ask
+the user.
+
+After a merge, resolve conflicts before anything else, investigating each rather than taking a side.
+Where a conflict touches code a comment also cites, resolve the conflict first so the fix applies to
+the merged state.
 
 ## 2. Pull review comments
 
