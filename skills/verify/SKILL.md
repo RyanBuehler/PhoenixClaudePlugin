@@ -143,9 +143,9 @@ On failure, fix it and re-run the step that failed, then the steps after it.
 
 ### 2c. `Trials: full` — when the change reaches past its modules
 
-`Test: Editor` compiles and runs only the trials of the modules the PR edits. A PR that breaks another
-module's trials, even one that stops them compiling, merges green, and the break first shows in
-`Nightly`. Before opening the PR, look for trials outside the edited modules that use what it changed:
+`Test: Editor` compiles and runs only the trials of the modules the PR edits, and so does the Editor
+that `Test: Vigil` builds for a Darkroom PR. A PR that breaks another module's trials, even one that
+stops them compiling, merges green, and the break first shows in `Nightly`. Before opening the PR, look for trials outside the edited modules that use what it changed:
 
 ```bash
 git grep -lw '<changed name>' -- '*/Trials/*'
@@ -157,6 +157,9 @@ git grep -lw '<changed name>' -- '*/Trials/*'
 - Leave it out otherwise: it costs a full Editor build on a shared runner.
 - The line takes effect at the next push. For a commit already pushed, run
   `gh workflow run Test-Editor.yml --ref <branch>`.
+- The line does nothing on a PR that starts neither workflow, such as one that changes only
+  `Applications/Forge/`. There `Build: Editor` compiles every trial of `editor` and runs none; to run
+  some, use `gh workflow run Test-Editor.yml --ref <branch> -f trial-modules=<Name>,<Name>`.
 - CI already runs every trial when a changed file belongs to no module, such as one under
   `Engine/Content/`.
 
